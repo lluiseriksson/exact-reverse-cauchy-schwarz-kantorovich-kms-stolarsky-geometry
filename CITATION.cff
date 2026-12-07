@@ -1,13 +1,13 @@
 cff-version: 1.2.0
 title: "Exact Reverse Cauchy-Schwarz, Kantorovich-Schweitzer-Wielandt, and Kac-Murdock-Szego Spectral Condition Geometry"
-message: "If you use this manuscript, Lean 4 formalization, or verification suite, please cite it as below."
+message: "If you use this manuscript (CC-BY-4.0), Lean 4 formalization (MIT), or verification suite (MIT), please cite it as below."
 type: software
 authors:
   - family-names: "Eriksson"
     given-names: "Lluis"
     email: "editor@airr.science"
     affiliation: "Independent Researcher, Östersund, Sweden"
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-07"
 license: "MIT"
 repository-code: "https://github.com/lluiseriksson/exact-reverse-cauchy-schwarz-kantorovich-kms-stolarsky-geometry"

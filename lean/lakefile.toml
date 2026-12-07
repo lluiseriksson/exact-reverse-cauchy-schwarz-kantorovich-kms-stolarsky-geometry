@@ -1,5 +1,5 @@
 name = "reverse-cauchy-schwarz-kantorovich-kms"
-version = "1.0.0"
+version = "1.0.1"
 defaultTargets = ["ReverseCauchySchwarzKantorovich"]
 
 [[lean_lib]]

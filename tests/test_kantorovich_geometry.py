@@ -1,5 +1,6 @@
-"""Exact rational pytest suite for Reverse Cauchy-Schwarz, Kantorovich-Schweitzer-Wielandt,
-Kac-Murdock-Szego Toeplitz Spectral Condition, Heinz-Heron-Specht, and Pade-Carlson-Lin Geometry.
+"""Exact symbolic and high-precision verification pytest suite for Reverse Cauchy-Schwarz,
+Kantorovich-Schweitzer-Wielandt, Kac-Murdock-Szego Toeplitz Spectral Condition,
+Heinz-Heron-Specht, and Pade-Carlson-Lin Geometry.
 """
 from __future__ import annotations
 
@@ -22,10 +23,22 @@ def test_zero_float_ast_audit() -> None:
 
 
 def test_exhaustive_finite_grid_schweitzer_even_and_odd() -> None:
-    """Exhaustively check every N-tuple on a discrete grid in [m, M] for N = 2, 3, 4, 5."""
+    """Verify symbolic Section 2 identities, boundary cases (N=1, m=M), and exhaustive 5^N grids."""
+    res = vzf.verify_schweitzer_kantorovich_theorem()
+    assert res["N3_h4_sharp_ratio"] == "3/2"
+    assert res["N5_h4_sharp_ratio"] == "77/50"
+    assert res["N7_h4_sharp_ratio"] == "76/49"
+    assert res["K_inf_h4"] == "25/16"
+
+    # Degenerate m = M edge case: K_N(x) = 1 identically
+    for N in (1, 2, 3, 4):
+        m_eq = sp.Integer(3)
+        ratio = (N * m_eq / N) * (N * (sp.Integer(1) / m_eq) / N)
+        assert ratio == 1
+
     m, M = sp.Integer(1), sp.Integer(4)
     grid = [sp.Integer(1), sp.Rational(3, 2), sp.Integer(2), sp.Integer(3), sp.Integer(4)]
-    for N in (2, 3, 4, 5):
+    for N in (1, 2, 3, 4, 5):
         sharp_bound = sp.Integer(1) + sp.Rational((N // 2) * ((N + 1) // 2), N**2) * (M - m) ** 2 / (m * M)
         max_seen = sp.Integer(0)
         for tup in itertools.product(grid, repeat=N):
@@ -34,6 +47,8 @@ def test_exhaustive_finite_grid_schweitzer_even_and_odd() -> None:
             ratio = am * hm_inv
             assert ratio >= 1
             assert ratio <= sharp_bound
+            if N == 1:
+                assert ratio == 1
             if ratio > max_seen:
                 max_seen = ratio
         assert max_seen == sharp_bound
@@ -61,6 +76,11 @@ def test_kms_toeplitz_inverse_det_and_strict_spectrum() -> None:
     res = vzf.verify_kms_toeplitz_theorem()
     assert res["kms_verified_N_range"] == [2, 3, 4, 5, 6, 7, 8]
     assert res["kms_sd_envelope"] == "2*rho/(rho**2 + 1)"
+
+    # Edge case rho = 0: T_N(0) = I_N and B_N(0) = I_N
+    for N in (2, 3, 4):
+        T0 = sp.Matrix(N, N, lambda i, j: sp.Integer(0) ** abs(i - j))
+        assert T0 == sp.eye(N)
 
     # Verify strict interior spectral bounds for rho = 1/2 and rho = -1/2 at N = 2, 3, 4, 5
     for rho_val in (sp.Rational(1, 2), sp.Rational(-1, 2)):
@@ -90,13 +110,22 @@ def test_logarithmic_pade_carlson_lin_sandwich_and_crossover() -> None:
     assert sp.sympify(res["pade_minus_lin_at_t_3_2"]) > 0
     assert sp.sympify(res["pade_minus_lin_at_t_2"]) > 0
 
-    # Verify exact 4-way ordering on rational samples:
-    # (1 - u^2)^(1/3) < L(1+u, 1-u) < min(Pade[2/2](u), P_{1/3}(1+u, 1-u)) < 1
-    for p, q in ((1, 10), (1, 4), (61, 189), (1, 2), (19, 35), (7, 9), (9, 10)):
+    assert res["exact_t_star_verified"] is True
+    assert res["uniform_rel_err_bound_below_3p5e5"] is True
+
+    # Verify exact 4-way ordering and explicit crossover flip across u* (~0.32613)
+    for p, q in ((1, 10), (1, 4), (61, 189)):
         u = sp.Rational(p, q)
         carlson = (1 - u**2) ** sp.Rational(1, 3)
         L_val = u / sp.atanh(u)
         pade22 = (15 - 9 * u**2) / (15 - 4 * u**2)
         lin_p13 = (((1 + u) ** sp.Rational(1, 3) + (1 - u) ** sp.Rational(1, 3)) / 2) ** 3
-        assert sp.N(carlson, 30) < sp.N(L_val, 30) < sp.N(pade22, 30) < 1
-        assert sp.N(L_val, 30) < sp.N(lin_p13, 30) < 1
+        assert sp.N(carlson, 35) < sp.N(L_val, 35) < sp.N(pade22, 35) < sp.N(lin_p13, 35) < 1
+
+    for p, q in ((1, 2), (19, 35), (7, 9), (9, 10)):
+        u = sp.Rational(p, q)
+        carlson = (1 - u**2) ** sp.Rational(1, 3)
+        L_val = u / sp.atanh(u)
+        pade22 = (15 - 9 * u**2) / (15 - 4 * u**2)
+        lin_p13 = (((1 + u) ** sp.Rational(1, 3) + (1 - u) ** sp.Rational(1, 3)) / 2) ** 3
+        assert sp.N(carlson, 35) < sp.N(L_val, 35) < sp.N(lin_p13, 35) < sp.N(pade22, 35) < 1

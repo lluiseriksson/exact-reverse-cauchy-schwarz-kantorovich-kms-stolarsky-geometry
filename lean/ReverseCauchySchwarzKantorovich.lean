@@ -212,13 +212,22 @@ private theorem sum1_setAt (x : Nat → Int) (idx : Nat) (v : Int) :
 theorem schweitzer_two_point_gap_identity (a b m M : Int) :
     (a + b) ^ 2 - 4 * a * b = (a - b) ^ 2 ∧
     0 ≤ (a + b) ^ 2 - 4 * a * b ∧
+    (a ≠ b → 0 < (a + b) ^ 2 - 4 * a * b) ∧
     (m < M → 0 < (M + m) ^ 2 - 4 * m * M) := by
   have hsq : 0 ≤ (a - b) ^ 2 := sq_nonneg_int (a - b)
-  refine ⟨by grind, by grind, ?_⟩
-  intro hlt
-  have hpos : 0 < (M - m) ^ 2 := pos_pow_int (M - m) (by omega) 2
-  have hid : (M + m) ^ 2 - 4 * m * M = (M - m) ^ 2 := by grind
-  omega
+  refine ⟨by grind, by grind, ?_, ?_⟩
+  · intro hne
+    have hpos : 0 < (a - b) ^ 2 := by
+      by_cases hlt : b < a
+      · exact pos_pow_int (a - b) (by omega) 2
+      · have hrew : (a - b) ^ 2 = (b - a) ^ 2 := by grind
+        rw [hrew]; exact pos_pow_int (b - a) (by omega) 2
+    have hid : (a + b) ^ 2 - 4 * a * b = (a - b) ^ 2 := by grind
+    omega
+  · intro hlt
+    have hpos : 0 < (M - m) ^ 2 := pos_pow_int (M - m) (by omega) 2
+    have hid : (M + m) ^ 2 - 4 * m * M = (M - m) ^ 2 := by grind
+    omega
 
 /-- **Theorem 2** (`schweitzer_one_coord_vertex_convexity`):
     Exact zero-division cleared-denominator 1-coordinate reciprocal vertex-convexity
@@ -474,8 +483,8 @@ theorem schweitzer_sharp_even_odd_all_N (x : Nat → Int) (N : Nat) (m M : Int)
   grind
 
 /-- **Theorem 4** (`schweitzer_odd_strict_tightening`):
-    Exact odd-parity strict tightening of the finite-`N` Schweitzer-Kantorovich constant
-    for every odd `N = 2q + 1` and `0 < m < M`:
+    Exact odd-parity strict tightening of the finite-`N` Schweitzer-Lupas-Kantorovich constant
+    for every odd `N = 2q + 1` and `m < M`:
     `4 * ((2q+1)^2 * m * M + q*(q+1)*(M - m)^2) = (2q+1)^2 * (M + m)^2 - (M - m)^2 < (2q+1)^2 * (M + m)^2`. -/
 theorem schweitzer_odd_strict_tightening (q : Nat) (m M : Int) (hlt : m < M) :
     let N : Int := 2 * (q : Int) + 1;
@@ -547,23 +556,32 @@ theorem kantorovich_am_hm_deficit_all_N (x : Nat → Int) :
 /-- **Theorem 6** (`kantorovich_steepest_descent_rate`):
     Exact Kantorovich steepest-descent contraction identity `1 - 1/K(m, M) = ((M - m)/(M + m))^2`
     and strict monotonicity of `((M - m)/(M + m))^2` in `M/m > 1`:
-    for `0 < m₁ ≤ M₁`, `0 < m₂ ≤ M₂`, if `M₁ * m₂ < M₂ * m₁`, then
+    for `0 < m₁ ≤ M₁` and `0 < m₂`, if `M₁ * m₂ < M₂ * m₁` (which implies `m₂ < M₂`), then
     `(M₁ - m₁)^2 * (M₂ + m₂)^2 < (M₂ - m₂)^2 * (M₁ + m₁)^2`. -/
 theorem kantorovich_steepest_descent_rate (m₁ M₁ m₂ M₂ : Int)
-    (hm₁ : 0 < m₁) (h1 : m₁ ≤ M₁) (hm₂ : 0 < m₂) (h2 : m₂ ≤ M₂) :
+    (hm₁ : 0 < m₁) (h1 : m₁ ≤ M₁) (hm₂ : 0 < m₂) :
     (M₁ + m₁) ^ 2 - 4 * m₁ * M₁ = (M₁ - m₁) ^ 2 ∧
     0 < 4 * m₁ * M₁ ∧
     (M₁ * m₂ < M₂ * m₁ →
       (M₁ - m₁) ^ 2 * (M₂ + m₂) ^ 2 < (M₂ - m₂) ^ 2 * (M₁ + m₁) ^ 2) := by
   have hden : 0 < 4 * m₁ * M₁ := Int.mul_pos (Int.mul_pos (by omega) hm₁) (by omega)
-  refine ⟨by grind, hden, ?_⟩
+  have hgap1 : (M₁ + m₁) ^ 2 - 4 * m₁ * M₁ = (M₁ - m₁) ^ 2 := by
+    have h0 := (schweitzer_two_point_gap_identity M₁ m₁ m₁ M₁).1
+    grind
+  refine ⟨hgap1, hden, ?_⟩
   intro hlt
   have hdiff : (M₂ - m₂) ^ 2 * (M₁ + m₁) ^ 2 - (M₁ - m₁) ^ 2 * (M₂ + m₂) ^ 2
       = 4 * (M₂ * m₁ - M₁ * m₂) * (M₁ * M₂ - m₁ * m₂) := by grind
   have hM1M2 : m₁ * m₂ < M₁ * M₂ := by
     have hle1 : m₁ * m₂ ≤ M₁ * m₂ := Int.mul_le_mul_of_nonneg_right h1 (by omega)
     have hle2 : M₁ * m₂ < M₂ * m₁ := hlt
-    have hle3 : M₂ * m₁ ≤ M₂ * M₁ := Int.mul_le_mul_of_nonneg_left h1 (by omega)
+    have hm1m2_pos : 0 < m₁ * m₂ := Int.mul_pos hm₁ hm₂
+    have hM2_nn : 0 ≤ M₂ := by
+      by_cases h : 0 ≤ M₂
+      · exact h
+      · have hnp : M₂ * m₁ ≤ 0 := Int.mul_nonpos_of_nonpos_of_nonneg (by omega) (by omega)
+        omega
+    have hle3 : M₂ * m₁ ≤ M₂ * M₁ := Int.mul_le_mul_of_nonneg_left h1 hM2_nn
     grind
   have hpos : 0 < 4 * (M₂ * m₁ - M₁ * m₂) * (M₁ * M₂ - m₁ * m₂) :=
     Int.mul_pos (Int.mul_pos (by omega) (by omega)) (by omega)
@@ -739,30 +757,9 @@ private theorem weighted_cs_recip (l x w : Nat → Int) (N : Nat)
     | zero => simp [sum1]
     | succ k ih =>
       have ihk := ih (by omega)
-      -- Nonnegative cross-term: ∑_{i=1}^k prodExcept l i N * l_{k+1} * (x_{k+1} * w_i - ...)?
-      -- Even simpler: ∑_{i=1}^k (l_i * prodExcept l (k+1) N) * ... wait:
-      -- Use u_i = l_i * x_i * w_{k+1} and v_i = l_{k+1} * x_{k+1} * w_i!
-      -- Notice (l_i * x_i * w_{k+1} - l_{k+1} * x_{k+1} * w_i)^2 * (prodExcept l i N * prodExcept l (k+1) N) / ...
-      -- Better: expand directly with c1 = prodExcept l (k+1) N * w (k+1) and c2 = l (k+1) * x (k+1):
-      -- ∑_{i=1}^k prodExcept l i N * (l_i * x_i * w_{k+1} - x_{k+1} * l_{k+1} * w_i)^2 / l_{k+1}?
-      -- Multiply by l (k+1) > 0:
-      -- l_i * x_i^2 * prodExcept l (k+1) N * w_{k+1}^2 + l_{k+1} * x_{k+1}^2 * prodExcept l i N * w_i^2 - 2 * prod1 l N * x_i * w_i * x_{k+1} * w_{k+1}
-      -- Multiply this single term i by l_i * l_{k+1} > 0:
-      -- Wait: l_i * prodExcept l i N = prod1 l N and l_{k+1} * prodExcept l (k+1) N = prod1 l N!
-      -- So (l_i * x_i * prodExcept l (k+1) N * w_{k+1} - prod1 l N * x_{k+1} * w_i)^2?
-      -- Check: l_i * prodExcept l i N = prod1 l N =>
-      --   l_i * x_i^2 * prodExcept l (k+1) N * w_{k+1}^2 * prod1 l N
-      --   + l_{k+1} * x_{k+1}^2 * prodExcept l i N * w_i^2 * prod1 l N
-      --   - 2 * (prod1 l N)^2 * x_i * w_i * x_{k+1} * w_{k+1}
-      --   = prodExcept l i N * prodExcept l (k+1) N * (l_i * x_i * w_{k+1} - l_{k+1} * x_{k+1} * w_i)^2 * l_i? NO:
-      -- Check (l_i * x_i * w_{k+1} - l_{k+1} * x_{k+1} * w_i)^2 = l_i^2 x_i^2 w_{k+1}^2 - 2 l_i l_{k+1} x_i x_{k+1} w_i w_{k+1} + l_{k+1}^2 x_{k+1}^2 w_i^2!
-      -- Multiply by prodExcept l i N * prodExcept l (k+1) N:
-      --   = (l_i * prodExcept l i N) * (l_i * x_i^2 * prodExcept l (k+1) N * w_{k+1}^2)
-      --   - 2 * (l_i * prodExcept l i N) * (l_{k+1} * prodExcept l (k+1) N) * x_i w_i x_{k+1} w_{k+1}
-      --   + (l_{k+1} * prodExcept l (k+1) N) * (l_{k+1} * x_{k+1}^2 * prodExcept l i N * w_i^2)
-      --   = prod1 l N * [ l_i * x_i^2 * prodExcept l (k+1) N * w_{k+1}^2
-      --                 + l_{k+1} * x_{k+1}^2 * prodExcept l i N * w_i^2
-      --                 - 2 * prod1 l N * x_i * w_i * x_{k+1} * w_{k+1} ]!!
+      -- Induct via the nonnegative scaled cross-term sum
+      -- `∑_{i=1}^k prodExcept l i N * prodExcept l (k+1) N * (l_i x_i w_{k+1} - l_{k+1} x_{k+1} w_i)^2 ≥ 0`,
+      -- using `l_j * prodExcept l j N = prod1 l N` to factor out `prod1 l N > 0`.
       have hP : 0 < prod1 l N := prod1_pos l N hl
       have hPk : 0 < prodExcept l (k + 1) N := prodExcept_pos l (k + 1) N hl
       have hcross_nn : 0 ≤ sum1 (fun i => prodExcept l i N * prodExcept l (k + 1) N *
@@ -1226,40 +1223,133 @@ private theorem sum_diff_zero_const (x : Nat → Int) :
       exact sum_diff_zero_const x r hsum0 (r + 1) (by omega) (by omega)
     · exact sum_diff_zero_const x r hsum0 k hk1 (by omega)
 
+private theorem sum_add_zero_sq (x : Nat → Int) :
+    ∀ m : Nat, sum1 (fun i => (x i + x (i + 1)) ^ 2) m = 0 →
+      ∀ k : Nat, 1 ≤ k → k ≤ m + 1 → x k ^ 2 = x 1 ^ 2
+  | 0, _, k, hk1, hk2 => by
+    have hk : k = 1 := by omega
+    rw [hk]
+  | r + 1, hsum, k, hk1, hk2 => by
+    rw [sum1] at hsum
+    have h1 : 0 ≤ sum1 (fun i => (x i + x (i + 1)) ^ 2) r := by
+      rw [← sum1_zero r]; exact sum1_le r (fun _ _ _ => sq_nonneg_int _)
+    have h2 : 0 ≤ (x (r + 1) + x (r + 1 + 1)) ^ 2 := sq_nonneg_int _
+    have hsum0 : sum1 (fun i => (x i + x (i + 1)) ^ 2) r = 0 := by omega
+    have hlast0 : (x (r + 1) + x (r + 2)) ^ 2 = 0 := by
+      change (x (r + 1) + x (r + 1 + 1)) ^ 2 = 0; omega
+    have heq_last : x (r + 2) ^ 2 = x (r + 1) ^ 2 := by
+      have hneg : x (r + 1) + x (r + 2) = 0 := by
+        by_cases h : x (r + 1) + x (r + 2) = 0
+        · exact h
+        · have hpos : 0 < (x (r + 1) + x (r + 2)) ^ 2 := by
+            by_cases hlt : 0 < x (r + 1) + x (r + 2)
+            · exact pos_pow_int _ hlt 2
+            · have hrew : (x (r + 1) + x (r + 2)) ^ 2 = (-(x (r + 1) + x (r + 2))) ^ 2 := by grind
+              rw [hrew]; exact pos_pow_int _ (by omega) 2
+          omega
+      grind
+    by_cases hk : k = r + 2
+    · rw [hk, heq_last]
+      exact sum_add_zero_sq x r hsum0 (r + 1) (by omega) (by omega)
+    · exact sum_add_zero_sq x r hsum0 k hk1 (by omega)
+
+private theorem neg_one_pow_mul_same_parity (a b : Nat) :
+    ((-1 : Int) ^ a) * ((-1 : Int) ^ b) = (-1 : Int) ^ natDist a b := by
+  have hparity : ∀ n : Nat, (-1 : Int) ^ n = if n % 2 = 0 then 1 else -1 := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ r ihr =>
+      have hpow : (-1 : Int) ^ (r + 1) = (-1 : Int) ^ r * (-1) := by grind
+      rw [hpow, ihr]
+      by_cases h0 : r % 2 = 0
+      · have h1 : ¬((r + 1) % 2 = 0) := by omega
+        simp [h0, h1]
+      · have h1 : (r + 1) % 2 = 0 := by omega
+        simp [h0, h1]
+  rw [hparity a, hparity b, hparity (natDist a b)]
+  simp only [natDist]
+  split <;> split <;> split <;> split <;> omega
+
+private theorem neg_mul_pow_int (ρ : Int) :
+    ∀ d : Nat, ((-1 : Int) ^ d) * (ρ ^ d) = (-ρ) ^ d
+  | 0 => by simp
+  | d + 1 => by
+    have h1 : (-1 : Int) ^ (d + 1) = (-1 : Int) ^ d * (-1) := by grind
+    have h2 : ρ ^ (d + 1) = ρ ^ d * ρ := by grind
+    have h3 : (-ρ) ^ (d + 1) = (-ρ) ^ d * (-ρ) := by grind
+    rw [h1, h2, h3, ← neg_mul_pow_int ρ d]
+    grind
+
 /-- **Theorem 18** (`kms_strict_interior_positivity`):
-    Strict positivity of the KMS lower spectral SOS gap for every `N ≥ 2`, `0 < p < q`,
-    and every nonzero vector `x` (`∃ k ∈ {1, ..., N}, x k ≠ 0`):
-    `(q - p)^2 * ∑ x_i^2 < kmsQuadForm p q x N`, proving the strict spectral bound
-    `λ_max(T_N(ρ)) < (1 + ρ)/(1 - ρ)` for every finite `N ≥ 2` and `0 < ρ < 1`. -/
-theorem kms_strict_interior_positivity (p q : Int) (x : Nat → Int) (N : Nat)
+    Strict positivity of BOTH the lower and upper KMS spectral SOS gaps for every `N ≥ 2`,
+    `0 < p < q`, and every nonzero vector `x` (`∃ k ∈ {1, ..., N}, x k ≠ 0`), together with the
+    exact entrywise sign-flip orthogonal similarity `D_± T_N(ρ) D_± = T_N(-ρ)`:
+    `(q - p)^2 * ∑ x_i^2 < kmsQuadForm p q x N < (q + p)^2 * ∑ x_i^2`,
+    proving the full two-sided strict spectral inclusion
+    `(1 - |ρ|)/(1 + |ρ|) < λ_min(T_N(ρ)) ≤ λ_max(T_N(ρ)) < (1 + |ρ|)/(1 - |ρ|)`
+    for every finite `N ≥ 2` and `0 < |ρ| < 1`. -/
+theorem kms_strict_interior_positivity (p q ρ : Int) (x : Nat → Int) (N i j : Nat)
     (hN : 2 ≤ N) (hp : 0 < p) (hlt : p < q)
     (hnz : ∃ k : Nat, 1 ≤ k ∧ k ≤ N ∧ x k ≠ 0) :
-    (q - p) ^ 2 * sum1 (fun i => x i ^ 2) N < kmsQuadForm p q x N := by
+    (q - p) ^ 2 * sum1 (fun r => x r ^ 2) N < kmsQuadForm p q x N ∧
+    kmsQuadForm p q x N < (q + p) ^ 2 * sum1 (fun r => x r ^ 2) N ∧
+    ((-1 : Int) ^ i) * (ρ ^ natDist i j) * ((-1 : Int) ^ j) = (-ρ) ^ natDist i j := by
   have hlo := (kms_quadratic_form_lower_sos_all_N p q x N hN (by omega) (by omega)).1
+  have hhi := (kms_quadratic_form_upper_sos_all_N p q x N hN (by omega) (by omega)).1
   have hx1 : 0 ≤ x 1 ^ 2 := sq_nonneg_int _
   have hxN : 0 ≤ x N ^ 2 := sq_nonneg_int _
-  have hsum_nn : 0 ≤ sum1 (fun i => (x i - x (i + 1)) ^ 2) (N - 1) := by
-    rw [← sum1_zero (N - 1)]
-    exact sum1_le (N - 1) (fun _ _ _ => sq_nonneg_int _)
-  have h1 : 0 ≤ p * (q - p) * (x 1 ^ 2 + x N ^ 2) :=
-    Int.mul_nonneg (Int.mul_nonneg (by omega) (by omega)) (by omega)
-  have h2 : 0 ≤ p * q * sum1 (fun i => (x i - x (i + 1)) ^ 2) (N - 1) :=
-    Int.mul_nonneg (Int.mul_nonneg (by omega) (by omega)) hsum_nn
-  by_cases hsum0 : sum1 (fun i => (x i - x (i + 1)) ^ 2) (N - 1) = 0
-  · rcases hnz with ⟨k, hk1, hkN, hxk⟩
-    have heq := sum_diff_zero_const x (N - 1) hsum0 k hk1 (by omega)
-    have hx1_nz : x 1 ≠ 0 := by omega
-    have hx1_pos : 0 < x 1 ^ 2 := by
-      by_cases hpos : 0 < x 1
-      · exact pos_pow_int _ hpos 2
-      · have hrew : x 1 ^ 2 = (-x 1) ^ 2 := by grind
-        rw [hrew]; exact pos_pow_int _ (by omega) 2
-    have h1_pos : 0 < p * (q - p) * (x 1 ^ 2 + x N ^ 2) :=
-      Int.mul_pos (Int.mul_pos hp (by omega)) (by omega)
-    omega
-  · have h2_pos : 0 < p * q * sum1 (fun i => (x i - x (i + 1)) ^ 2) (N - 1) :=
-      Int.mul_pos (Int.mul_pos hp (by omega)) (by omega)
-    omega
+  have hlow_strict : (q - p) ^ 2 * sum1 (fun r => x r ^ 2) N < kmsQuadForm p q x N := by
+    have hsum_nn : 0 ≤ sum1 (fun r => (x r - x (r + 1)) ^ 2) (N - 1) := by
+      rw [← sum1_zero (N - 1)]
+      exact sum1_le (N - 1) (fun _ _ _ => sq_nonneg_int _)
+    have h1 : 0 ≤ p * (q - p) * (x 1 ^ 2 + x N ^ 2) :=
+      Int.mul_nonneg (Int.mul_nonneg (by omega) (by omega)) (by omega)
+    have h2 : 0 ≤ p * q * sum1 (fun r => (x r - x (r + 1)) ^ 2) (N - 1) :=
+      Int.mul_nonneg (Int.mul_nonneg (by omega) (by omega)) hsum_nn
+    by_cases hsum0 : sum1 (fun r => (x r - x (r + 1)) ^ 2) (N - 1) = 0
+    · rcases hnz with ⟨k, hk1, hkN, hxk⟩
+      have heq := sum_diff_zero_const x (N - 1) hsum0 k hk1 (by omega)
+      have hx1_nz : x 1 ≠ 0 := by omega
+      have hx1_pos : 0 < x 1 ^ 2 := by
+        by_cases hpos : 0 < x 1
+        · exact pos_pow_int _ hpos 2
+        · have hrew : x 1 ^ 2 = (-x 1) ^ 2 := by grind
+          rw [hrew]; exact pos_pow_int _ (by omega) 2
+      have h1_pos : 0 < p * (q - p) * (x 1 ^ 2 + x N ^ 2) :=
+        Int.mul_pos (Int.mul_pos hp (by omega)) (by omega)
+      omega
+    · have h2_pos : 0 < p * q * sum1 (fun r => (x r - x (r + 1)) ^ 2) (N - 1) :=
+        Int.mul_pos (Int.mul_pos hp (by omega)) (by omega)
+      omega
+  have hhi_strict : kmsQuadForm p q x N < (q + p) ^ 2 * sum1 (fun r => x r ^ 2) N := by
+    have hsum_nn : 0 ≤ sum1 (fun r => (x r + x (r + 1)) ^ 2) (N - 1) := by
+      rw [← sum1_zero (N - 1)]
+      exact sum1_le (N - 1) (fun _ _ _ => sq_nonneg_int _)
+    have h1 : 0 ≤ p * (q + p) * (x 1 ^ 2 + x N ^ 2) :=
+      Int.mul_nonneg (Int.mul_nonneg (by omega) (by omega)) (by omega)
+    have h2 : 0 ≤ p * q * sum1 (fun r => (x r + x (r + 1)) ^ 2) (N - 1) :=
+      Int.mul_nonneg (Int.mul_nonneg (by omega) (by omega)) hsum_nn
+    by_cases hsum0 : sum1 (fun r => (x r + x (r + 1)) ^ 2) (N - 1) = 0
+    · rcases hnz with ⟨k, hk1, hkN, hxk⟩
+      have hsq_eq := sum_add_zero_sq x (N - 1) hsum0 k hk1 (by omega)
+      have hxk_pos : 0 < x k ^ 2 := by
+        by_cases hpos : 0 < x k
+        · exact pos_pow_int _ hpos 2
+        · have hrew : x k ^ 2 = (-x k) ^ 2 := by grind
+          rw [hrew]; exact pos_pow_int _ (by omega) 2
+      have hx1_pos : 0 < x 1 ^ 2 := by omega
+      have h1_pos : 0 < p * (q + p) * (x 1 ^ 2 + x N ^ 2) :=
+        Int.mul_pos (Int.mul_pos hp (by omega)) (by omega)
+      omega
+    · have h2_pos : 0 < p * q * sum1 (fun r => (x r + x (r + 1)) ^ 2) (N - 1) :=
+        Int.mul_pos (Int.mul_pos hp (by omega)) (by omega)
+      omega
+  have hsign : ((-1 : Int) ^ i) * (ρ ^ natDist i j) * ((-1 : Int) ^ j) = (-ρ) ^ natDist i j := by
+    have hcomm : ((-1 : Int) ^ i) * (ρ ^ natDist i j) * ((-1 : Int) ^ j)
+        = (((-1 : Int) ^ i) * ((-1 : Int) ^ j)) * (ρ ^ natDist i j) := by grind
+    rw [hcomm, neg_one_pow_mul_same_parity i j, neg_mul_pow_int ρ (natDist i j)]
+  exact ⟨hlow_strict, hhi_strict, hsign⟩
 
 -- ============================================================================
 -- SECTION 5: Exact Heinz-Heron-Specht Mean Interpolation & Ratio Deficits
@@ -1320,8 +1410,9 @@ def spechtTaylor4 (x : Int) : Int :=
     Exact polynomial Taylor-series verification and separation between Specht's ratio
     `S(1+x) = 1 + x^2/8 - x^3/8 + 139x^4/1152 + O(x^5)` and
     `sqrt(K(1+x)) = (2 + x)/(2*sqrt(1 + x)) = 1 + x^2/8 - x^3/8 + 15x^4/128 + O(x^5)`:
-    (i) `(sqrtKantorovichTaylor4 x)^2 * (1 + x) - 16384 * (1 + x/2)^2` vanishes through `x^4`
-        (exact remainder `x^5 * (-1792 + ...)` cleared by `4`), certifying the coefficients of `sqrt(K(1+x))`;
+    (i) `(sqrtKantorovichTaylor4 x)^2 * (1 + x) - 4096 * (2 + x)^2` vanishes identically through `x^4`
+        with exact remainder `x^5 * (3584 + 224*x + 256*x^2 - 255*x^3 + 225*x^4)`, certifying the
+        4th-order Taylor coefficients of `sqrt(K(1+x))`;
     (ii) `spechtTaylor4 x - 9 * sqrtKantorovichTaylor4 x = 4 * x^4` identically for all `x`,
         proving the exact `x^4` separation `S(1+x) - sqrt(K(1+x)) = x^4 / 288 + O(x^5) > 0` for `x ≠ 0`. -/
 theorem specht_vs_kantorovich_series_separation (x : Int) :
@@ -1353,7 +1444,7 @@ theorem kantorovich_power_mean_envelope (a b : Int) (ha : 0 < a) (hb : 0 < b) :
     0 < 4 * a * b := by
   have hsq : 0 ≤ (a - b) ^ 2 := sq_nonneg_int _
   have hab : 0 < 4 * a * b := Int.mul_pos (Int.mul_pos (by omega) ha) hb
-  refine ⟨by grind, by grind, ?_, ?_, hab⟩
+  refine ⟨(schweitzer_two_point_gap_identity a b a b).1, by grind, ?_, ?_, hab⟩
   · have : (a + b) ^ 2 - 4 * a * b = (a - b) ^ 2 := by grind
     omega
   · have : 2 * (a ^ 2 + b ^ 2) - (a + b) ^ 2 = (a - b) ^ 2 := by grind
@@ -1463,9 +1554,11 @@ theorem pade22_vs_lin_crossover_hierarchy (r s : Int) :
       < linP13RatioNum 5 4 * pade22Den (5 ^ 3 - 4 ^ 3) (5 ^ 3 + 4 ^ 3) ∧
     linP13RatioNum 3 2 * pade22Den (3 ^ 3 - 2 ^ 3) (3 ^ 3 + 2 ^ 3)
       < pade22Num (3 ^ 3 - 2 ^ 3) (3 ^ 3 + 2 ^ 3) * linP13RatioDen 3 2 ∧
+    linP13RatioNum 2 1 * pade22Den (2 ^ 3 - 1 ^ 3) (2 ^ 3 + 1 ^ 3)
+      < pade22Num (2 ^ 3 - 1 ^ 3) (2 ^ 3 + 1 ^ 3) * linP13RatioDen 2 1 ∧
     linP13RatioNum 1 0 * pade22Den 1 1
       < pade22Num 1 1 * linP13RatioDen 1 0 := by
   refine ⟨by simp only [pade22Num, pade22Den, linP13RatioNum, linP13RatioDen]; grind,
-          by grind, by decide, by decide, by decide⟩
+          by grind, by decide, by decide, by decide, by decide⟩
 
 end ReverseCauchySchwarzKantorovich

@@ -14,17 +14,34 @@ from typing import Any
 import sympy as sp
 
 FORBIDDEN_FLOAT_CALLS = frozenset({"float", "Float", "evalf", "n", "N"})
+FORBIDDEN_FLOAT_MODULES = frozenset({"math", "cmath", "numpy", "mpmath", "decimal", "scipy", "statistics"})
 
 
 def audit_zero_float_ast(script_path: pathlib.Path | None = None) -> dict[str, Any]:
-    """Verify via AST traversal that this module contains zero float literals or float coercions."""
+    """Verify via AST traversal that this module contains zero float/complex literals,
+    float coercions, float-module imports, or raw Python int/int divisions."""
     path = pathlib.Path(__file__) if script_path is None else script_path
     source = path.read_text(encoding="utf-8")
     tree = ast.parse(source, filename=str(path))
     violations: list[str] = []
     for node in ast.walk(tree):
-        if isinstance(node, ast.Constant) and isinstance(node.value, float):
-            violations.append(f"line {node.lineno}: float literal {node.value!r}")
+        if isinstance(node, ast.Constant) and isinstance(node.value, (float, complex)):
+            violations.append(f"line {node.lineno}: non-exact literal {node.value!r}")
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name.split(".")[0] in FORBIDDEN_FLOAT_MODULES:
+                    violations.append(f"line {node.lineno}: forbidden float module import {alias.name}")
+        elif isinstance(node, ast.ImportFrom):
+            if node.module and node.module.split(".")[0] in FORBIDDEN_FLOAT_MODULES:
+                violations.append(f"line {node.lineno}: forbidden float module import {node.module}")
+        elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            if (
+                isinstance(node.left, ast.Constant)
+                and isinstance(node.left.value, int)
+                and isinstance(node.right, ast.Constant)
+                and isinstance(node.right.value, int)
+            ):
+                violations.append(f"line {node.lineno}: raw Python int/int true division")
         elif isinstance(node, ast.Call):
             fn = node.func
             if isinstance(fn, ast.Name) and fn.id in FORBIDDEN_FLOAT_CALLS:
@@ -85,6 +102,7 @@ def verify_schweitzer_kantorovich_theorem() -> dict[str, Any]:
         "odd_parity_gap_verified": str(expected_gap),
         "N3_h4_sharp_ratio": str(sharp_table[3]),
         "N5_h4_sharp_ratio": str(sharp_table[5]),
+        "N7_h4_sharp_ratio": str(sharp_table[7]),
         "K_inf_h4": str(sp.Rational(25, 16)),
     }
 
@@ -196,7 +214,6 @@ def verify_kms_toeplitz_theorem() -> dict[str, Any]:
 def verify_heinz_heron_specht_theorem() -> dict[str, Any]:
     """Section 5: Exact Heinz-Heron quartic deficit and Specht vs Kantorovich Taylor separation."""
     u, v = sp.symbols("u v", positive=True)
-    a, b = u**4, v**4
     G = u**2 * v**2
     H_q = (u**3 * v + u * v**3) / 2
     P_half = ((u**2 + v**2) / 2) ** 2
@@ -208,7 +225,6 @@ def verify_heinz_heron_specht_theorem() -> dict[str, Any]:
     assert sp.simplify(A - P_half - (u**2 - v**2) ** 2 / 4) == 0
     assert sp.simplify(K_q - H_q - (u - v) ** 4 / 8) == 0
 
-    # General Heinz-Heron identity at nu in [0, 1] for alpha = (2*nu - 1)^2 at nu = 1/3 as extra check
     # Verify exact Specht ratio S(h) = (h - 1)*h^(1/(h - 1)) / (e * ln h) Taylor expansion at h = 1 + x
     x = sp.Symbol("x")
     S_expr = x * sp.exp(sp.log(1 + x) / x - 1) / sp.log(1 + x)
@@ -279,23 +295,41 @@ def verify_logarithmic_pade_carlson_lin() -> dict[str, Any]:
     assert sp.Poly(sp.expand(P13_ser - L_ser), u).nth(2) == 0
     assert sp.Poly(sp.expand(P13_ser - L_ser), u).nth(4) == sp.Rational(1, 405)
 
-    # 4. Exact rationalized crossover polynomial between Pade[2/2] and Lin P_{1/3} at t = r/s (a = r^3, b = s^3)
-    # u = (t^3 - 1)/(t^3 + 1), P_{1/3}/A = (t + 1)^3 / (4*(t^3 + 1))
+    # 4. Exact rationalized crossover polynomial between Pade[2/2] and Lin P_{1/3} at t = (a/b)^(1/3)
     u_of_t = (t**3 - 1) / (t**3 + 1)
     pade_of_t = (15 - 9 * u_of_t**2) / (15 - 4 * u_of_t**2)
     lin_of_t = (t + 1) ** 3 / (4 * (t**3 + 1))
     cross_diff = sp.factor(pade_of_t - lin_of_t)
-    # Check exact sign flip between t = 5/4 (u = 61/189) and t = 2 (u = 7/9)
+    quartic_t = 13 * t**4 + 6 * t**3 - 41 * t**2 + 6 * t + 13
+    expected_cross = (t - 1) ** 4 * quartic_t / (4 * (t**2 - t + 1) * (11 * t**6 + 38 * t**3 + 11))
+    assert sp.simplify(cross_diff - expected_cross) == 0
+
+    # Verify exact palindromic reduction 13*w^2 + 6*w - 67 = 0 and nested radical root t*
+    w_star = (-sp.Integer(3) + 4 * sp.sqrt(55)) / sp.Integer(13)
+    assert sp.simplify(13 * w_star**2 + 6 * w_star - 67) == 0
+    rad_disc = sp.simplify(w_star**2 - 4)
+    assert sp.simplify(rad_disc - (213 - 24 * sp.sqrt(55)) / sp.Integer(169)) == 0
+    t_star = (-sp.Integer(3) + 4 * sp.sqrt(55) + sp.sqrt(213 - 24 * sp.sqrt(55))) / sp.Integer(26)
+    assert sp.simplify(t_star + 1 / t_star - w_star) == 0
+    assert sp.simplify(quartic_t.subs(t, t_star)) == 0
+
+    # Exact rational sign-flip brackets around t* (~1.25315): 5/4 < t* < 3/2 < 2
     val_54 = cross_diff.subs(t, sp.Rational(5, 4))
     val_32 = cross_diff.subs(t, sp.Rational(3, 2))
     val_2 = cross_diff.subs(t, sp.Integer(2))
-    assert val_54 < 0  # Pade[2/2] strictly tighter than P_{1/3} at t = 5/4!
-    assert val_32 > 0  # P_{1/3} already strictly tighter than Pade[2/2] at t = 3/2 (u = 19/35)!
-    assert val_2 > 0   # P_{1/3} strictly tighter than Pade[2/2] at t = 2 (u = 7/9)!
+    assert val_54 < 0  # Pade[2/2] strictly tighter than P_{1/3} at t = 5/4
+    assert val_32 > 0  # P_{1/3} strictly tighter than Pade[2/2] at t = 3/2 (u = 19/35)
+    assert val_2 > 0   # P_{1/3} strictly tighter than Pade[2/2] at t = 2 (u = 7/9)
 
-    # Also verify exact Stolarsky mean L_p(a, b) identities at p = 0 (L), p = 1/2 (P_{1/2}?),
-    # Wait: S_{-1}(a,b) = G, S_0(a,b) = L, S_1(a,b) = I (identric), S_2(a,b) = A!
-    # Verify identric mean I(1+u, 1-u) series: 1 - u^2/6 - 7u^4/360 - ...
+    # Exact uniform relative-error envelope on (0, u*] (since u* < u(627/500)):
+    # rel_err(u) <= 12*u^6 / (7*(1 - u^2)*(5 - 3*u^2)*(15 - 4*u^2)) < 3.5e-5
+    t_ub2 = sp.Rational(627, 500)
+    assert quartic_t.subs(t, t_ub2) > 0
+    u_ub2 = u_of_t.subs(t, t_ub2)
+    rel_err_bound_at_ub2 = sp.Rational(12, 7) * u_ub2**6 / ((1 - u_ub2**2) * (5 - 3 * u_ub2**2) * (15 - 4 * u_ub2**2))
+    assert rel_err_bound_at_ub2 < sp.Rational(35, 10**6)
+
+    # Verify identric mean I(1+u, 1-u) series: 1 - u^2/6 - 13*u^4/360 + O(u^6)
     I_expr = sp.exp(((1 + u) * sp.log(1 + u) - (1 - u) * sp.log(1 - u)) / (2 * u) - 1)
     I_ser = sp.series(I_expr, u, 0, 6).removeO()
     assert sp.Poly(I_ser, u).nth(2) == sp.Rational(-1, 6)
@@ -307,6 +341,8 @@ def verify_logarithmic_pade_carlson_lin() -> dict[str, Any]:
         "carlson_cube_gap": str(carlson_cube_gap),
         "lin_derivative_deficit": str(expected_d_lin),
         "crossover_factor_at_t": str(cross_diff),
+        "exact_t_star_verified": True,
+        "uniform_rel_err_bound_below_3p5e5": True,
         "pade_minus_lin_at_t_5_4": str(val_54),
         "pade_minus_lin_at_t_3_2": str(val_32),
         "pade_minus_lin_at_t_2": str(val_2),
