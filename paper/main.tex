@@ -1,0 +1,528 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{placeins}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+
+\DeclareUrlCommand{\code}{\ttfamily\small}
+\DeclareUrlCommand{\codetbl}{\ttfamily\scriptsize}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\-}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\artanh}{\operatorname{artanh}}
+\newcommand{\diag}{\operatorname{diag}}
+
+\title{\bfseries Exact Reverse Cauchy--Schwarz, Kantorovich--Schweitzer--Wielandt, and Kac--Murdock--Szeg\H{o} Spectral Condition Geometry:\\[0.35em]
+\large Sharp Even/Odd Finite-$N$ Schweitzer Laws, Zero-Square-Root Diaz--Metcalf and Wielandt Angle Deficits, Tridiagonal Toeplitz SOS Sandwiches, Heinz--Heron Quartic Gaps, and Rational Pad\'{e}--Lin Logarithmic Mean Envelopes}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"{O}stersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{December 7, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct a unified, purely algebraic deficit geometry connecting five classical pillars of matrix analysis, reverse Cauchy--Schwarz theory, and bivariate mean interpolation.
+First, via an exact zero-division one-coordinate reciprocal vertex-convexity identity on $[m,M]^N$, we prove by structural induction for every integer $N \ge 1$ the sharp even/odd finite-$N$ Schweitzer--Kantorovich bound
+\[
+\left(\frac{1}{N}\sum_{i=1}^N x_i\right)\left(\frac{1}{N}\sum_{i=1}^N \frac{1}{x_i}\right)
+\;\le\; 1 + \frac{\lfloor N/2\rfloor\lceil N/2\rceil}{N^2}\,\frac{(M-m)^2}{mM},
+\]
+which strictly tightens the continuous Kantorovich constant $\frac{(M+m)^2}{4mM}$ by $\frac{(M-m)^2}{4N^2 mM}$ for every odd $N = 2q+1$.
+Second, we derive an exact zero-square-root sum-of-squares (SOS) deficit identity linking Diaz--Metcalf (1963), Greub--Rheinboldt (1959), and P\'{o}lya--Szeg\H{o} (1925)/Cassels (1951), and prove Wielandt's (1953) angle inequality in any positive-definite eigenbasis via the exact harmonic-shift identity at $s = \frac{2mM}{M+m}$.
+Third, for the $N \times N$ Kac--Murdock--Szeg\H{o} (1953) Toeplitz matrix $T_N(\rho) = (\rho^{|i-j|})$ ($|\rho| < 1$, $N \ge 2$), we prove entrywise that $T_N(\rho) B_N(\rho) = (1-\rho^2) I_N$ with $\det T_N(\rho) = (1-\rho^2)^{N-1}$, and derive exact quadratic-form SOS upper and lower identities establishing strict finite-$N$ spectral inclusion $\frac{1-|\rho|}{1+|\rho|} < \lambda_{\min}(T_N(\rho)) \le \lambda_{\max}(T_N(\rho)) < \frac{1+|\rho|}{1-|\rho|}$, condition bound $\kappa(T_N(\rho)) < \bigl(\frac{1+|\rho|}{1-|\rho|}\bigr)^2$, and steepest-descent contraction factor $\frac{\kappa-1}{\kappa+1} < \frac{2|\rho|}{1+\rho^2}$.
+Fourth, we certify exact SOS deficit chains for the Heinz--Heron hierarchy $G \le H_{1/4} \le P_{1/2} \le A$, Bhatia's (2006) quartic Heron--Heinz deficit $K_{1/4}(u^4,v^4) - H_{1/4}(u^4,v^4) = \frac{1}{8}(u-v)^4$, and the exact fourth-order Taylor separation $S(1+x) - \sqrt{K(1+x)} = \frac{1}{288}x^4 + O(x^5)$ between Specht's ratio and the square-root Kantorovich constant.
+Fifth, we establish exact positive derivative deficits for Carlson's (1972) lower bound $(G^2 A)^{1/3} < L$, the rational Pad\'{e}$[2/2]$ upper envelope $L(1+u,1-u) < \frac{15-9u^2}{15-4u^2}$ ($O(u^6)$ error $\frac{4}{175}u^6$), and Lin's (1974) power mean $L < P_{1/3}$ ($O(u^4)$ error $\frac{1}{405}u^4$), and determine the exact Pad\'{e}$[2/2]$-versus-$P_{1/3}$ crossover in closed form via the palindromic quartic $13t^4 + 6t^3 - 41t^2 + 6t + 13 = 0$, giving $t^* = \frac{-3 + 4\sqrt{55} + \sqrt{213 - 24\sqrt{55}}}{26} \approx 1.253147$ ($a/b = (t^*)^3 \approx 1.967914$).
+All algebraic identities, SOS certificates, finite-$N$ structural inductions, and palindromic crossover laws are machine-checked in 26 standalone zero-Mathlib Lean~4.36.0 theorems (\code{-DwarningAsError=true}, zero \code{sorry}, core axioms only) and cross-verified by an AST-audited zero-float SymPy verifier and \code{pytest} suite.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Kantorovich inequality; Schweitzer inequality; reverse Cauchy--Schwarz; Wielandt angle inequality; Kac--Murdock--Szeg\H{o} Toeplitz matrices; Heinz and Heron means; Specht ratio; logarithmic mean; Pad\'{e} approximant; Lean~4 formal verification.
+
+\section{Introduction}\label{sec:intro}
+
+Quantitative converse inequalities to the Cauchy--Schwarz and arithmetic--geometric--harmonic mean inequalities form the backbone of steepest-descent convergence analysis~\cite{Kantorovich1948,KrasnoselskiiKrein1952,Householder1965}, statistical regression efficiency~\cite{Watson1955}, matrix condition estimation~\cite{BauerHouseholder1960,HornJohnson2013}, Toeplitz spectral theory~\cite{KacMurdockSzego1953,GrenanderSzego1958,Trench1999}, and positive-definite operator mean interpolation~\cite{Bhatia2006,Bhatia2007}. Classical derivations of these inequalities frequently rely on disparate analytic devices---Lagrange multipliers, convexity of $\log$, spectral compactness, square-root rescalings, or asymptotic Szeg\H{o} distributions---leaving the exact nonnegative algebraic deficits hidden behind non-constructive inequalities.
+
+The purpose of this paper is to expose the \emph{exact nonnegative deficit identities} underlying five classical families simultaneously, in a form sufficiently elementary and division-free to admit complete formal certification in standalone Lean~4.36.0 with zero external library dependencies (zero Mathlib):
+
+\begin{enumerate}
+    \item \textbf{Finite-$N$ parity geometry of Schweitzer--Kantorovich (Section~\ref{sec:schweitzer}):} Whereas the continuous Kantorovich constant $K_\infty(m,M) = \frac{(M+m)^2}{4mM}$ is attained for every even sample size $N = 2q$ by splitting coordinates equally between $m$ and $M$, every odd $N = 2q+1$ suffers an exact irreducible deficit $\frac{(M-m)^2}{4N^2 mM}$ (Theorem~\ref{thm:schweitzer}). We prove this for all $N \ge 1$ from a single exact one-coordinate reciprocal vertex-convexity identity on $[m,M]^N$ (Eq.~\eqref{eq:one_coord_deficit}), refining Schweitzer's original finite-sum inequality~\cite{Schweitzer1914} and Kantorovich's operator bound~\cite{Kantorovich1948}.
+    \item \textbf{Zero-square-root reverse Cauchy--Schwarz and Wielandt angle deficits (Section~\ref{sec:reverse_cs}):} Combining Diaz--Metcalf's quadratic box deficit~\cite{DiazMetcalf1963} with an exact algebraic SOS expansion eliminates all square roots from the proof of the Greub--Rheinboldt~\cite{GreubRheinboldt1959} and P\'{o}lya--Szeg\H{o}~\cite{PolyaSzego1925}/Cassels~\cite{Watson1955} inequalities (Theorem~\ref{thm:reverse_cs}). In parallel, the harmonic spectral shift $s = \frac{2mM}{M+m}$ yields an exact polynomial identity certifying Wielandt's angle bound~\cite{Wielandt1953} for arbitrary orthogonal vectors in an $N$-dimensional positive-definite eigenbasis.
+    \item \textbf{Kac--Murdock--Szeg\H{o} Toeplitz inverse and SOS spectral sandwich (Section~\ref{sec:kms}):} For the $N \times N$ exponential correlation Toeplitz matrix $T_N(\rho) = (\rho^{|i-j|})$ ($|\rho|<1$, $N \ge 2$)~\cite{KacMurdockSzego1953,GrenanderSzego1958}, the scaled tridiagonal inverse $B_N(\rho) = (1-\rho^2)T_N(\rho)^{-1}$ satisfies two exact SOS quadratic-form identities (Theorem~\ref{thm:kms}) whose boundary terms $\rho(1 \mp \rho)(x_1^2 + x_N^2)$ force \emph{strict} finite-$N$ interior spectral inclusion relative to the Szeg\H{o} symbol bounds $\frac{1-|\rho|}{1+|\rho|}$ and $\frac{1+|\rho|}{1-|\rho|}$, yielding an immediate Kantorovich steepest-descent contraction bound $\frac{\kappa-1}{\kappa+1} < \frac{2|\rho|}{1+\rho^2}$ valid uniformly for all $N \ge 2$.
+    \item \textbf{Heinz--Heron quartic deficits and Specht--Kantorovich separation (Section~\ref{sec:heinz}):} Parametrizing $(a,b)=(u^4,v^4)$ exposes exact nonnegative SOS gaps across $G \le H_{1/4} \le P_{1/2} \le A$ and Bhatia's~\cite{Bhatia2006} optimal Heron--Heinz quartic gap $\frac{1}{8}(u-v)^4$, paired with the exact fourth-order Taylor separation $\frac{1}{288}x^4$ between Specht's ratio $S(1+x)$~\cite{Specht1960} and $\sqrt{K_\infty(1+x)}$ (Theorem~\ref{thm:heinz}).
+    \item \textbf{Logarithmic mean derivative deficits and exact palindromic-quartic crossover (Section~\ref{sec:logmean}):} Alongside Carlson's cube-comparison deficit for $(G^2 A)^{1/3} < L$~\cite{Carlson1972} and Lin's exact fourth-power derivative deficit for $L < P_{1/3}$~\cite{Lin1974} within the Stolarsky--Leach--Sholander mean family~\cite{Stolarsky1975,LeachSholander1978,Stolarsky1980}, the rational Pad\'{e}$[2/2]$ upper envelope $\frac{15-9u^2}{15-4u^2}$ enjoys an exact sixth-power derivative deficit $\frac{4u^6}{(1-u^2)(5-3u^2)^2}$ (Theorem~\ref{thm:logmean}). Comparing Pad\'{e}$[2/2]$ directly against Lin's $P_{1/3}$ reveals a palindromic quartic $13t^4 + 6t^3 - 41t^2 + 6t + 13 = 0$ whose unique root $t^* > 1$ is solved in exact closed form by nested square roots, cleanly partitioning the aspect-ratio domain $a/b > 1$ into a near-diagonal Pad\'{e}$[2/2]$ regime ($1 < a/b < 1.967914$) and a large-ratio Lin $P_{1/3}$ regime ($a/b > 1.967914$).
+\end{enumerate}
+
+Section~\ref{sec:verification} summarizes the 26-theorem standalone Lean~4.36.0 formalization, the zero-float SymPy/\code{pytest} verification suite, and an explicit Scope Boundary (Remark~\ref{rem:scope}) distinguishing machine-checked algebraic theorems from analytic consequences.
+
+\section{Sharp Even/Odd Finite-\texorpdfstring{$N$}{N} Schweitzer--Kantorovich Geometry}\label{sec:schweitzer}
+
+For $x = (x_1,\dots,x_N) \in [m,M]^N$ with $0 < m \le M$, define the discrete Schweitzer--Kantorovich functional
+\begin{equation}\label{eq:KN_def}
+K_N(x) \;:=\; \left(\frac{1}{N}\sum_{i=1}^N x_i\right)\left(\frac{1}{N}\sum_{i=1}^N \frac{1}{x_i}\right).
+\end{equation}
+For any coordinate $i \in \{1,\dots,N\}$, let $x^{(m)}$ and $x^{(M)}$ denote the vectors obtained by replacing $x_i$ with $m$ and $M$, respectively.
+
+\begin{theorem}[Sharp Even/Odd Finite-$N$ Schweitzer--Kantorovich Law]\label{thm:schweitzer}
+Let $N \ge 1$ be an integer, $0 < m \le M$, and $x = (x_1,\dots,x_N) \in [m,M]^N$.
+\begin{enumerate}
+    \item[\textnormal{(a)}] \textbf{Exact one-coordinate reciprocal vertex-convexity deficit:} For $m < M$ and every $i \in \{1,\dots,N\}$,
+    \begin{equation}\label{eq:one_coord_deficit}
+    \frac{(M-x_i)\,K_N(x^{(m)}) + (x_i-m)\,K_N(x^{(M)})}{M-m} - K_N(x)
+    \;=\; \frac{(M-x_i)(x_i-m)}{N^2\,mM\,x_i}\sum_{j \neq i} x_j \;\ge\; 0.
+    \end{equation}
+    In particular, $K_N(x) \le \max\{K_N(x^{(m)}),\, K_N(x^{(M)})\}$ (holding trivially when $m = M$ as well).
+    \item[\textnormal{(b)}] \textbf{Exact vertex evaluation and sharp even/odd bound:} If $x \in \{m,M\}^N$ has $k$ entries equal to $M$ and $N-k$ entries equal to $m$, then
+    \begin{equation}\label{eq:vertex_eval}
+    K_N(x) \;=\; 1 + \frac{k(N-k)}{N^2}\,\frac{(M-m)^2}{mM}.
+    \end{equation}
+    Consequently, for every $x \in [m,M]^N$,
+    \begin{equation}\label{eq:schweitzer_sharp}
+    1 \;\le\; K_N(x) \;\le\; K_N^{\max}(m,M) \;:=\; 1 + \frac{\lfloor N/2\rfloor\lceil N/2\rceil}{N^2}\,\frac{(M-m)^2}{mM},
+    \end{equation}
+    with equality on the right achieved precisely when $\lfloor N/2\rfloor$ coordinates equal one endpoint of $\{m,M\}$ and $\lceil N/2\rceil$ equal the other.
+    \item[\textnormal{(c)}] \textbf{Strict odd-$N$ tightening over the continuous Kantorovich constant:} For every even $N = 2q$, $K_{2q}^{\max}(m,M) = K_\infty(m,M) := \frac{(M+m)^2}{4mM}$. For every odd $N = 2q+1$,
+    \begin{equation}\label{eq:odd_gap}
+    K_\infty(m,M) - K_{2q+1}^{\max}(m,M) \;=\; \frac{(M-m)^2}{4(2q+1)^2 mM} \;>\; 0 \qquad (m < M).
+    \end{equation}
+    \item[\textnormal{(d)}] \textbf{Steepest-descent contraction rate:} Writing $h = M/m \ge 1$, the Kantorovich steepest-descent factor satisfies
+    \begin{equation}\label{eq:sd_rate}
+    1 - \frac{1}{K_\infty(m,M)} \;=\; \left(\frac{M-m}{M+m}\right)^2 \;=\; \left(\frac{h-1}{h+1}\right)^2,
+    \end{equation}
+    which is strictly increasing in $h \ge 1$ via $(M_2-m_2)^2(M_1+m_1)^2 - (M_1-m_1)^2(M_2+m_2)^2 = 4(M_2 m_1 - M_1 m_2)(M_1 M_2 - m_1 m_2) > 0$ whenever $M_1/m_1 < M_2/m_2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $S_{-i} = \sum_{j \neq i} x_j \ge 0$ and $R_{-i} = \sum_{j \neq i} x_j^{-1} \ge 0$. As a function of $t > 0$,
+\[
+N^2 K_N(x_1,\dots,t,\dots,x_N) \;=\; (S_{-i} + t)\bigl(R_{-i} + t^{-1}\bigr) \;=\; 1 + S_{-i} R_{-i} + R_{-i} t + \frac{S_{-i}}{t}.
+\]
+The linear part $1 + S_{-i} R_{-i} + R_{-i} t$ cancels identically under linear interpolation on $[m,M]$, leaving solely the reciprocal contribution:
+\begin{align*}
+\frac{(M-x_i)\,m^{-1} + (x_i-m)\,M^{-1}}{M-m} - x_i^{-1}
+&\;=\; \frac{M(M-x_i)x_i + m(x_i-m)x_i - mM(M-m)}{mM x_i (M-m)}\\
+&\;=\; \frac{(M-x_i)(x_i-m)}{mM x_i}.
+\end{align*}
+Multiplying by $S_{-i}/N^2$ yields~\eqref{eq:one_coord_deficit}. Since $(M-x_i)/(M-m)$ and $(x_i-m)/(M-m)$ are nonnegative weights summing to $1$, $K_N(x)$ cannot exceed $\max\{K_N(x^{(m)}), K_N(x^{(M)})\}$. Repeating coordinatewise from $i = 1$ to $N$ moves any $x \in [m,M]^N$ to a vertex $y \in \{m,M\}^N$ without decreasing $K_N$.
+
+At a vertex $y \in \{m,M\}^N$ with $k$ copies of $M$ and $N-k$ copies of $m$,
+\[
+N^2 mM\,K_N(y) \;=\; \bigl((N-k)m + kM\bigr)\bigl((N-k)M + km\bigr) \;=\; N^2 mM + k(N-k)(M-m)^2,
+\]
+which gives~\eqref{eq:vertex_eval}. For any integer $k \in \{0,\dots,N\}$, the quadratic $k(N-k)$ satisfies $4k(N-k) = N^2 - (N - 2k)^2$, so $k(N-k) \le \lfloor N/2\rfloor\lceil N/2\rceil$ (since $(N-2k)^2 \ge 0$ for even $N$, and $(N-2k)^2 \ge 1$ for odd $N$), proving~\eqref{eq:schweitzer_sharp} and~\eqref{eq:odd_gap}. The lower bound $1 \le K_N(x)$ follows directly from the exact telescoping AM--HM step identity
+\[
+\sum_{i=1}^k \frac{(x_i - x_{k+1})^2}{x_i} \;=\; \sum_{i=1}^k x_i - 2k x_{k+1} + x_{k+1}^2 \sum_{i=1}^k \frac{1}{x_i} \;\ge\; 0
+\]
+by induction on $N$. Finally, $(M+m)^2 - 4mM = (M-m)^2$ gives~\eqref{eq:sd_rate} and the strict monotonicity factorization follows by direct expansion.
+\end{proof}
+
+\begin{remark}[Edge cases and benchmarks]\label{rem:schweitzer_bench}
+When $N = 1$, $\lfloor 1/2\rfloor\lceil 1/2\rceil = 0$ and~\eqref{eq:schweitzer_sharp} collapses to $K_1(x) = 1$. At $h = M/m = 4$, $K_\infty = 25/16 = 1.5625$, while $K_3^{\max} = 3/2 = 1.5$ (tighter by $1/16$), $K_5^{\max} = 77/50 = 1.54$ (tighter by $9/400$), and $K_7^{\max} = 1217/784 \approx 1.5523$ (see Figure~\ref{fig:unified}(A)).
+\end{remark}
+
+\section{Zero-Square-Root Reverse Cauchy--Schwarz and Wielandt Angle Deficits}\label{sec:reverse_cs}
+
+We next unify the reverse Cauchy--Schwarz inequalities of P\'{o}lya--Szeg\H{o}~\cite{PolyaSzego1925}, Cassels~\cite{Watson1955}, Greub--Rheinboldt~\cite{GreubRheinboldt1959}, and Diaz--Metcalf~\cite{DiazMetcalf1963}, together with Wielandt's~\cite{Wielandt1953} angle inequality, through purely polynomial nonnegative deficits requiring no square roots.
+
+\begin{theorem}[Zero-Square-Root Reverse Cauchy--Schwarz and Wielandt Deficits]\label{thm:reverse_cs}
+Let $N \ge 1$ and $0 \le m \le M$.
+\begin{enumerate}
+    \item[\textnormal{(a)}] \textbf{Diaz--Metcalf (1963) box deficit:} For arbitrary $a,b \in \R^N$,
+    \begin{equation}\label{eq:diaz_metcalf}
+    (M+m)\sum_{i=1}^N a_i b_i - \sum_{i=1}^N b_i^2 - mM\sum_{i=1}^N a_i^2
+    \;=\; \sum_{i=1}^N (M a_i - b_i)(b_i - m a_i) \;=:\; D.
+    \end{equation}
+    Whenever $m a_i \le b_i \le M a_i$ for all $1 \le i \le N$, we have $D \ge 0$.
+    \item[\textnormal{(b)}] \textbf{Zero-square-root Greub--Rheinboldt (1959) SOS deficit:} Writing $S_{aa} = \sum_{i=1}^N a_i^2$, $S_{bb} = \sum_{i=1}^N b_i^2$, and $S_{ab} = \sum_{i=1}^N a_i b_i$,
+    \begin{equation}\label{eq:greub_sos}
+    (M+m)^2 S_{ab}^2 - 4mM\,S_{aa} S_{bb}
+    \;=\; \bigl(S_{bb} - mM\,S_{aa}\bigr)^2 + D\,\bigl(2(S_{bb} + mM\,S_{aa}) + D\bigr).
+    \end{equation}
+    Hence $m a_i \le b_i \le M a_i$ ($1 \le i \le N$) implies $4mM\,S_{aa} S_{bb} \le (M+m)^2 S_{ab}^2$.
+    \item[\textnormal{(c)}] \textbf{P\'{o}lya--Szeg\H{o} (1925) / Cassels (1951) two-box corollary:} If $0 < m_1 \le a_i \le M_1$ and $0 < m_2 \le b_i \le M_2$ for all $1 \le i \le N$, then
+    \begin{equation}\label{eq:polya_szego}
+    4 m_1 m_2 M_1 M_2 \left(\sum_{i=1}^N a_i^2\right)\left(\sum_{i=1}^N b_i^2\right)
+    \;\le\; (M_1 M_2 + m_1 m_2)^2 \left(\sum_{i=1}^N a_i b_i\right)^2.
+    \end{equation}
+    \item[\textnormal{(d)}] \textbf{Wielandt (1953) harmonic-shift deficit and angle inequality:} For any $0 < m \le \lambda \le M$ and harmonic shift $s := \frac{2mM}{M+m}$,
+    \begin{equation}\label{eq:wielandt_shift}
+    \left(\frac{M-m}{M+m}\right)^2 \lambda^2 - (\lambda - s)^2 \;=\; \frac{4mM}{(M+m)^2}\,(M-\lambda)(\lambda-m) \;\ge\; 0.
+    \end{equation}
+    Consequently, for any eigenvalues $0 < m \le \lambda_1,\dots,\lambda_N \le M$ and any orthogonal vectors $x, y \in \R^N$ ($\sum_{i=1}^N x_i y_i = 0$),
+    \begin{equation}\label{eq:wielandt_angle}
+    (M+m)^2 \left(\sum_{i=1}^N \lambda_i x_i y_i\right)^2
+    \;\le\; (M-m)^2 \left(\sum_{i=1}^N \lambda_i x_i^2\right)\left(\sum_{i=1}^N \lambda_i y_i^2\right).
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Identity~\eqref{eq:diaz_metcalf} holds term-by-term since $(M a_i - b_i)(b_i - m a_i) = (M+m)a_i b_i - b_i^2 - mM a_i^2$. Substituting $(M+m)S_{ab} = (S_{bb} + mM S_{aa}) + D$ into $(M+m)^2 S_{ab}^2 - 4mM S_{aa} S_{bb}$ gives
+\[
+(S_{bb} + mM S_{aa} + D)^2 - 4mM S_{aa} S_{bb} \;=\; (S_{bb} - mM S_{aa})^2 + 2D(S_{bb} + mM S_{aa}) + D^2,
+\]
+which is~\eqref{eq:greub_sos}; since $m, M, S_{aa}, S_{bb}, D \ge 0$, every summand is nonnegative. For~\eqref{eq:polya_szego}, set $b'_i := (m_1 M_1) b_i$, so $(m_1 m_2) a_i \le m_1 m_2 M_1 \le m_1 M_1 b_i = b'_i \le m_1 M_1 M_2 \le (M_1 M_2) a_i$; applying~\eqref{eq:greub_sos} to $(a, b')$ with bounds $(m_1 m_2, M_1 M_2)$ and cancelling the strictly positive factor $(m_1 M_1)^2$ yields~\eqref{eq:polya_szego}.
+
+For~\eqref{eq:wielandt_shift}, clearing by $(M+m)^2$ gives $(M-m)^2 \lambda^2 - ((M+m)\lambda - 2mM)^2 = 4mM(M-\lambda)(\lambda-m) \ge 0$. For orthogonal $x, y$, orthogonality eliminates the shift:
+\[
+(M+m)\sum_{i=1}^N \lambda_i x_i y_i \;=\; \sum_{i=1}^N x_i\,\bigl((M+m)\lambda_i - 2mM\bigr) y_i.
+\]
+Applying the weighted Cauchy--Schwarz inequality with weights $\lambda_i > 0$ (whose cleared-denominator integer form $\bigl(\prod_j \lambda_j\bigr)\bigl(\sum_i x_i w_i\bigr)^2 \le \bigl(\sum_i \lambda_i x_i^2\bigr)\bigl(\sum_i (\prod_{j\neq i}\lambda_j) w_i^2\bigr)$ is proved directly by induction in Lean) together with~\eqref{eq:wielandt_shift} yields
+\begin{align*}
+(M+m)^2 \left(\sum_{i=1}^N \lambda_i x_i y_i\right)^2
+&\;\le\; \left(\sum_{i=1}^N \lambda_i x_i^2\right)\left(\sum_{i=1}^N \frac{\bigl((M+m)\lambda_i - 2mM\bigr)^2}{\lambda_i}\,y_i^2\right)\\
+&\;\le\; (M-m)^2 \left(\sum_{i=1}^N \lambda_i x_i^2\right)\left(\sum_{i=1}^N \lambda_i y_i^2\right),
+\end{align*}
+establishing~\eqref{eq:wielandt_angle}. Equality is attained whenever $\lambda_1 = m$, $\lambda_N = M$, $x = e_1 + e_N$, and $y = e_1 - e_N$, where $\frac{\langle x, Ay\rangle^2}{\langle x, Ax\rangle\langle y, Ay\rangle} = \bigl(\frac{M-m}{M+m}\bigr)^2$.
+\end{proof}
+
+\section{Exact Kac--Murdock--Szeg\H{o} Toeplitz Spectral Condition Sandwich}\label{sec:kms}
+
+Let $T_N(\rho) \in \R^{N\times N}$ ($N \ge 2$, $\rho \in (-1,1)$) denote the symmetric Kac--Murdock--Szeg\H{o} (KMS) Toeplitz matrix~\cite{KacMurdockSzego1953,GrenanderSzego1958,Trench1999} with entries $(T_N(\rho))_{i,j} = \rho^{|i-j|}$ ($1 \le i, j \le N$), and let $B_N(\rho) \in \R^{N\times N}$ be the symmetric tridiagonal matrix
+\begin{equation}\label{eq:kms_B}
+B_N(\rho)_{k,j} \;=\; \begin{cases}
+1, & k = j \in \{1, N\},\\
+1 + \rho^2, & k = j \in \{2,\dots,N-1\},\\
+-\rho, & |k - j| = 1,\\
+0, & |k - j| \ge 2.
+\end{cases}
+\end{equation}
+
+\begin{theorem}[Exact KMS Inverse, Determinant, and Finite-$N$ SOS Spectral Sandwich]\label{thm:kms}
+For every integer $N \ge 2$ and every $\rho \in (-1,1)$:
+\begin{enumerate}
+    \item[\textnormal{(a)}] \textbf{Exact tridiagonal inverse and determinant:} Entrywise for all $1 \le i, j \le N$,
+    \begin{equation}\label{eq:kms_inv}
+    \sum_{k=1}^N \rho^{|i-k|} B_N(\rho)_{k,j} \;=\; (1 - \rho^2)\,\delta_{i,j},
+    \qquad\text{so}\qquad T_N(\rho)^{-1} \;=\; \frac{1}{1 - \rho^2}\,B_N(\rho),
+    \end{equation}
+    and $\det T_N(\rho) = (1 - \rho^2)^{N-1}$. Moreover, for $D_\pm = \diag(1, -1, \dots, (-1)^{N-1})$, we have $D_\pm T_N(\rho) D_\pm = T_N(-\rho)$, so $T_N(\rho)$ and $T_N(-\rho)$ are orthogonally similar and isospectral.
+    \item[\textnormal{(b)}] \textbf{Exact SOS quadratic-form sandwich:} For $\rho \in [0, 1)$ and every $x \in \R^N$,
+    \begin{align}
+    \langle x, B_N(\rho) x\rangle - (1-\rho)^2\|x\|_2^2
+    &\;=\; \rho(1-\rho)(x_1^2 + x_N^2) + \rho\sum_{i=1}^{N-1}(x_i - x_{i+1})^2 \;\ge\; 0,\label{eq:kms_sos_lo}\\
+    (1+\rho)^2\|x\|_2^2 - \langle x, B_N(\rho) x\rangle
+    &\;=\; \rho(1+\rho)(x_1^2 + x_N^2) + \rho\sum_{i=1}^{N-1}(x_i + x_{i+1})^2 \;\ge\; 0.\label{eq:kms_sos_hi}
+    \end{align}
+    When $\rho \in (0,1)$ and $x \neq 0$, both right-hand sides are \emph{strictly} positive.
+    \item[\textnormal{(c)}] \textbf{Strict finite-$N$ spectral inclusion and Kantorovich condition envelope:} For every $N \ge 2$ and every $\rho \in (-1,1)$ with $\rho \neq 0$,
+    \begin{equation}\label{eq:kms_spec}
+    \frac{1 - |\rho|}{1 + |\rho|} \;<\; \lambda_{\min}\bigl(T_N(\rho)\bigr) \;\le\; \lambda_{\max}\bigl(T_N(\rho)\bigr) \;<\; \frac{1 + |\rho|}{1 - |\rho|}.
+    \end{equation}
+    Consequently, the Euclidean condition number $\kappa(T_N(\rho)) = \lambda_{\max}/\lambda_{\min}$ and steepest-descent contraction factor satisfy
+    \begin{equation}\label{eq:kms_kappa}
+    \kappa\bigl(T_N(\rho)\bigr) \;<\; \left(\frac{1 + |\rho|}{1 - |\rho|}\right)^2,
+    \qquad
+    \frac{\kappa(T_N(\rho)) - 1}{\kappa(T_N(\rho)) + 1} \;<\; \frac{2|\rho|}{1 + \rho^2} \;<\; 1,
+    \end{equation}
+    with exact contraction gap $1 - \frac{2|\rho|}{1+\rho^2} = \frac{(1-|\rho|)^2}{1+\rho^2} > 0$. (At $\rho = 0$, $T_N(0) = I_N$ gives $\lambda_{\min} = \lambda_{\max} = \kappa = 1$.)
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~\eqref{eq:kms_inv}, the sum over $k$ has at most three nonzero terms $k \in \{j-1, j, j+1\} \cap \{1,\dots,N\}$. For column $j = 1$, the sum is $\rho^{|i-1|} - \rho\,\rho^{|i-2|}$, which equals $1 - \rho^2$ if $i = 1$ and $\rho^{i-1} - \rho^{i-1} = 0$ if $i \ge 2$. Column $j = N$ is symmetric. For an interior column $2 \le j \le N-1$, the sum is $-\rho\,\rho^{|i-(j-1)|} + (1+\rho^2)\rho^{|i-j|} - \rho\,\rho^{|i-(j+1)|}$: if $i = j$ this is $-\rho^2 + (1+\rho^2) - \rho^2 = 1-\rho^2$; if $i < j$ it factors as $\rho^{j-1-i}(-\rho + (1+\rho^2)\rho - \rho^3) = 0$; and if $i > j$ it factors symmetrically as $\rho^{i-j-1}(-\rho^3 + (1+\rho^2)\rho - \rho) = 0$. Subtracting $\rho$ times row $k$ from row $k+1$ ($k = N-1,\dots,1$) reduces $T_N(\rho)$ to upper-triangular form with diagonal $(1, 1-\rho^2, \dots, 1-\rho^2)$, giving $\det T_N(\rho) = (1-\rho^2)^{N-1}$. Sign-flip similarity follows from $(-1)^{i-1}\rho^{|i-j|}(-1)^{j-1} = (-1)^{|i-j|}\rho^{|i-j|} = (-\rho)^{|i-j|}$.
+
+For~\eqref{eq:kms_sos_lo}--\eqref{eq:kms_sos_hi}, write
+\[
+\langle x, B_N(\rho) x\rangle \;=\; x_1^2 + (1+\rho^2)\sum_{i=2}^{N-1} x_i^2 + x_N^2 - 2\rho\sum_{i=1}^{N-1} x_i x_{i+1}.
+\]
+Using $\sum_{i=1}^{N-1}(x_i \mp x_{i+1})^2 = x_1^2 + 2\sum_{i=2}^{N-1} x_i^2 + x_N^2 \mp 2\sum_{i=1}^{N-1} x_i x_{i+1}$ and $\|x\|_2^2 = x_1^2 + \sum_{i=2}^{N-1} x_i^2 + x_N^2$, direct expansion verifies~\eqref{eq:kms_sos_lo} and~\eqref{eq:kms_sos_hi} for every $N \ge 2$. If $\rho \in (0,1)$ and the RHS of~\eqref{eq:kms_sos_lo} vanished, then $x_1 = \dots = x_N$ from the adjacent differences and $x_1 = 0$ from the boundary term, forcing $x = 0$; similarly, vanishing of~\eqref{eq:kms_sos_hi} forces $x_{i+1} = -x_i$ and $x_1 = 0$, hence $x = 0$. Therefore, by the Rayleigh quotient characterization of eigenvalues of $T_N(\rho)^{-1} = (1-\rho^2)^{-1} B_N(\rho)$, every eigenvalue $\mu$ of $T_N(\rho)^{-1}$ satisfies
+\[
+\frac{1 - \rho}{1 + \rho} \;=\; \frac{(1-\rho)^2}{1-\rho^2} \;<\; \mu \;<\; \frac{(1+\rho)^2}{1-\rho^2} \;=\; \frac{1 + \rho}{1 - \rho}.
+\]
+Inverting $\mu = \lambda^{-1}$ and using $D_\pm$-similarity for $\rho < 0$ yields~\eqref{eq:kms_spec}. Applying~\eqref{eq:sd_rate} (Theorem~\ref{thm:schweitzer}(d)) with $\kappa_{\mathrm{ub}} = \bigl(\frac{1+|\rho|}{1-|\rho|}\bigr)^2$ gives $\frac{\kappa_{\mathrm{ub}}-1}{\kappa_{\mathrm{ub}}+1} = \frac{4|\rho|}{2(1+\rho^2)} = \frac{2|\rho|}{1+\rho^2}$, proving~\eqref{eq:kms_kappa}.
+\end{proof}
+
+\section{Heinz--Heron Quartic Deficits and Specht--Kantorovich Separation}\label{sec:heinz}
+
+For $a, b > 0$, recall the classical harmonic, geometric, arithmetic, and quadratic means $H = \frac{2ab}{a+b}$, $G = \sqrt{ab}$, $A = \frac{a+b}{2}$, $Q = \sqrt{\frac{a^2+b^2}{2}}$, the power mean $P_r(a,b) = \bigl(\frac{a^r + b^r}{2}\bigr)^{1/r}$, the Heinz mean $H_\nu(a,b) = \frac{a^\nu b^{1-\nu} + a^{1-\nu} b^\nu}{2}$ ($\nu \in [0,1]$), the Heron convex interpolant $K_\alpha(a,b) = (1-\alpha)G + \alpha A$, and Specht's ratio~\cite{Specht1960}
+\begin{equation}\label{eq:specht_def}
+S(h) \;:=\; \frac{(h - 1)\,h^{1/(h-1)}}{e \ln h} \quad (h > 0,\ h \neq 1), \qquad S(1) := 1.
+\end{equation}
+
+\begin{theorem}[Heinz--Heron Quartic Gap and Specht--Kantorovich Series Separation]\label{thm:heinz}
+Let $a = u^4$ and $b = v^4$ with $u, v > 0$.
+\begin{enumerate}
+    \item[\textnormal{(a)}] \textbf{Exact SOS chain for $G \le H_{1/4} \le P_{1/2} \le A$:}
+    \begin{align}
+    H_{1/4}(u^4,v^4) - G(u^4,v^4) &\;=\; \tfrac{1}{2}\,u v\,(u - v)^2 \;\ge\; 0,\label{eq:heinz_G}\\
+    P_{1/2}(u^4,v^4) - H_{1/4}(u^4,v^4) &\;=\; \tfrac{1}{4}\,(u - v)^2(u^2 + v^2) \;\ge\; 0,\label{eq:P12_heinz}\\
+    A(u^4,v^4) - P_{1/2}(u^4,v^4) &\;=\; \tfrac{1}{4}\,(u^2 - v^2)^2 \;\ge\; 0.\label{eq:A_P12}
+    \end{align}
+    \item[\textnormal{(b)}] \textbf{Exact Bhatia (2006) optimal Heron--Heinz quartic deficit:} At $\nu = \frac{1}{4}$ and optimal convex weight $\alpha = (2\nu - 1)^2 = \frac{1}{4}$~\cite{Bhatia2006},
+    \begin{equation}\label{eq:heron_heinz_quartic}
+    K_{1/4}(u^4, v^4) - H_{1/4}(u^4, v^4) \;=\; \frac{3}{4}G(u^4,v^4) + \frac{1}{4}A(u^4,v^4) - H_{1/4}(u^4,v^4) \;=\; \frac{1}{8}(u - v)^4 \;\ge\; 0.
+    \end{equation}
+    \item[\textnormal{(c)}] \textbf{Exact Taylor separation between Specht's ratio and $\sqrt{K_\infty}$:} Around $h = 1 + x$ ($|x| < 1$),
+    \begin{align}
+    K_\infty(1+x) &\;=\; 1 + \frac{1}{4}x^2 - \frac{1}{4}x^3 + \frac{1}{4}x^4 + O(x^5),\label{eq:K_ser}\\
+    \sqrt{K_\infty(1+x)} &\;=\; 1 + \frac{1}{8}x^2 - \frac{1}{8}x^3 + \frac{15}{128}x^4 + O(x^5),\label{eq:sqrtK_ser}\\
+    S(1+x) &\;=\; 1 + \frac{1}{8}x^2 - \frac{1}{8}x^3 + \frac{139}{1152}x^4 + O(x^5),\label{eq:S_ser}
+    \end{align}
+    so Specht's ratio and $\sqrt{K_\infty}$ agree through third order and separate strictly at fourth order with exact rational gap
+    \begin{equation}\label{eq:specht_gap}
+    S(1+x) - \sqrt{K_\infty(1+x)} \;=\; \left(\frac{139}{1152} - \frac{15}{128}\right) x^4 + O(x^5) \;=\; \frac{1}{288}\,x^4 + O(x^5).
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+With $a = u^4$ and $b = v^4$, we have $G = u^2 v^2$, $H_{1/4} = \frac{1}{2}(u^3 v + u v^3)$, $P_{1/2} = \frac{1}{4}(u^2 + v^2)^2$, $A = \frac{1}{2}(u^4 + v^4)$, and $K_{1/4} = \frac{1}{8}(6 u^2 v^2 + u^4 + v^4)$. Direct polynomial expansion proves~\eqref{eq:heinz_G}--\eqref{eq:heron_heinz_quartic} (in particular, $6u^2v^2 + u^4 + v^4 - 4(u^3v + uv^3) = (u - v)^4$).
+
+For~\eqref{eq:K_ser}--\eqref{eq:specht_gap}, $K_\infty(1+x) = \frac{(2+x)^2}{4(1+x)} = 1 + \frac{x^2}{4(1+x)} = 1 + \frac{x^2}{4}\sum_{k=0}^\infty (-x)^k$. Letting $P_4(x) := 128 + 16x^2 - 16x^3 + 15x^4$, the exact polynomial identity
+\[
+P_4(x)^2 (1+x) - 4096 (2+x)^2 \;=\; x^5\bigl(3584 + 224x + 256x^2 - 255x^3 + 225x^4\bigr)
+\]
+certifies~\eqref{eq:sqrtK_ser}. For $S(1+x) = \frac{x}{\ln(1+x)}\exp\!\bigl(\frac{\ln(1+x)}{x} - 1\bigr)$, substituting $\frac{\ln(1+x)}{x} = 1 - \frac{x}{2} + \frac{x^2}{3} - \frac{x^3}{4} + \frac{x^4}{5} - \dots$ into the reciprocal and exponential series gives $\frac{x}{\ln(1+x)} = 1 + \frac{x}{2} - \frac{x^2}{12} + \frac{x^3}{24} - \frac{19x^4}{720} + O(x^5)$ and $\exp\!\bigl(\frac{\ln(1+x)}{x} - 1\bigr) = 1 - \frac{x}{2} + \frac{11x^2}{24} - \frac{7x^3}{16} + \frac{2447x^4}{5760} + O(x^5)$; multiplying yields $S(1+x) = 1 + \frac{x^2}{8} - \frac{x^3}{8} + \frac{139x^4}{1152} + O(x^5)$ and $\frac{139}{1152} - \frac{15}{128} = \frac{139 - 135}{1152} = \frac{1}{288}$.
+\end{proof}
+
+As shown in Figure~\ref{fig:unified}(A), the fourth-order contact between $S(h)$ and $\sqrt{K_\infty(h)}$ makes them visually nearly indistinguishable for $h \le 2$ ($S(2) \approx 1.06148$ vs.\ $\sqrt{K_\infty(2)} \approx 1.06066$), while by $h = 10$ Specht's ratio reaches $1.85713$ versus $\sqrt{K_\infty(10)} \approx 1.73925$ and $K_\infty(10) = 3.025$.
+
+\section{Logarithmic Mean Derivative Deficits and Palindromic-Quartic Crossover}\label{sec:logmean}
+
+For distinct $a, b > 0$, define the logarithmic mean $L(a,b) := \frac{a-b}{\ln a - \ln b}$ and the Stolarsky--Leach--Sholander family~\cite{Stolarsky1975,LeachSholander1978,Stolarsky1980} containing $G$, $L$, the identric mean $I(a,b) = e^{-1}(a^a/b^b)^{1/(a-b)}$, and $A$. Setting $u := \frac{a-b}{a+b} \in (0,1)$ (assuming $a > b > 0$), normalizing by the arithmetic mean $A = \frac{a+b}{2}$ gives
+\begin{equation}\label{eq:L_norm}
+\frac{L(a,b)}{A(a,b)} \;=\; L(1+u, 1-u) \;=\; \frac{u}{\artanh(u)}.
+\end{equation}
+We compare three envelopes for $L(1+u,1-u)$: Carlson's~\cite{Carlson1972} lower bound $(G^2 A)^{1/3}/A = (1 - u^2)^{1/3}$, Lin's~\cite{Lin1974} sharp power-mean upper bound $P_{1/3}(1+u,1-u) = \tfrac{1}{8}\bigl((1+u)^{1/3}+(1-u)^{1/3}\bigr)^3$, and the rational Pad\'{e}$[2/2]$ approximant
+\begin{equation}\label{eq:pade22}
+\operatorname{Pad\acute{e}}_{[2/2]}(u) \;:=\; \frac{15 - 9u^2}{15 - 4u^2}.
+\end{equation}
+
+\begin{theorem}[Derivative Deficits and Exact Palindromic-Quartic Crossover]\label{thm:logmean}
+For every $u \in (0,1)$ (equivalently $a > b > 0$ with $t := (a/b)^{1/3} > 1$ and $u = \frac{t^3 - 1}{t^3 + 1}$):
+\begin{enumerate}
+    \item[\textnormal{(a)}] \textbf{Exact Pad\'{e}$[2/2]$ sixth-power derivative deficit:}
+    \begin{equation}\label{eq:pade_deriv}
+    \frac{d}{du}\!\left[\artanh(u) - u\,\frac{15 - 4u^2}{15 - 9u^2}\right]
+    \;=\; \frac{4u^6}{(1 - u^2)(5 - 3u^2)^2} \;>\; 0,
+    \end{equation}
+    proving $L(1+u,1-u) < \frac{15 - 9u^2}{15 - 4u^2}$ on $(0,1)$ with exact sixth-order expansion $\frac{15 - 9u^2}{15 - 4u^2} - L(1+u,1-u) = \frac{4}{175}u^6 + O(u^8)$.
+    \item[\textnormal{(b)}] \textbf{Carlson's (1972) cube-comparison lower deficit:}
+    \begin{equation}\label{eq:carlson_cube}
+    \left(1 - \frac{u^2}{3}\right)^3 - (1 - u^2) \;=\; \frac{u^4(9 - u^2)}{27} \;>\; 0,
+    \end{equation}
+    which certifies $\frac{d}{du}\!\bigl[u(1-u^2)^{-1/3} - \artanh(u)\bigr] > 0$ and hence $(1 - u^2)^{1/3} < L(1+u,1-u)$ on $(0,1)$, with expansion $L(1+u,1-u) - (1-u^2)^{1/3} = \frac{1}{45}u^4 + O(u^6)$.
+    \item[\textnormal{(c)}] \textbf{Lin's (1974) fourth-power derivative deficit:} Writing $a/b = t^3$ ($t > 1$),
+    \begin{equation}\label{eq:lin_deriv}
+    \frac{d}{dt}\!\left[3\ln t - \frac{8(t^3 - 1)}{(t + 1)^3}\right]
+    \;=\; \frac{3(t - 1)^4}{t(t + 1)^4} \;>\; 0,
+    \end{equation}
+    proving $L(a,b) < P_{1/3}(a,b)$ for all $a \neq b$, with expansion $P_{1/3}(1+u,1-u) - L(1+u,1-u) = \frac{1}{405}u^4 + O(u^6)$.
+    \item[\textnormal{(d)}] \textbf{Exact palindromic-quartic crossover between Pad\'{e}$[2/2]$ and Lin's $P_{1/3}$:} With $t = (a/b)^{1/3} > 0$,
+    \begin{equation}\label{eq:crossover_poly}
+    \operatorname{Pad\acute{e}}_{[2/2]}\!\left(\frac{t^3-1}{t^3+1}\right) - \frac{P_{1/3}(t^3,1)}{A(t^3,1)}
+    \;=\; \frac{(t - 1)^4\,\bigl(13 t^4 + 6 t^3 - 41 t^2 + 6 t + 13\bigr)}{4\,(t^2 - t + 1)\,(11 t^6 + 38 t^3 + 11)}.
+    \end{equation}
+    The palindromic quartic factor reduces under $w := t + t^{-1} > 2$ to the exact quadratic $13w^2 + 6w - 67 = 0$, yielding the unique crossover root $t^* > 1$:
+    \begin{equation}\label{eq:t_star}
+    w^* \;=\; \frac{-3 + 4\sqrt{55}}{13},
+    \qquad
+    t^* \;=\; \frac{-3 + 4\sqrt{55} + \sqrt{213 - 24\sqrt{55}}}{26} \;\approx\; 1.25314705,
+    \end{equation}
+    corresponding to $a/b = (t^*)^3 \approx 1.96791397$ and $u^* = \frac{(t^*)^3 - 1}{(t^*)^3 + 1} \approx 0.32612602$. Thus $\operatorname{Pad\acute{e}}_{[2/2]}(u)$ is strictly tighter than Lin's $P_{1/3}$ for $0 < u < u^*$ (with relative error below $3.21 \times 10^{-5}$ throughout $[0,u^*]$), whereas Lin's $P_{1/3}$ is strictly tighter for $u^* < u < 1$ (reaching $1/4 < 6/11$ as $u \to 1^-$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~\eqref{eq:pade_deriv}, the quotient rule gives
+\[
+\frac{d}{du}\!\left[u\,\frac{15 - 4u^2}{15 - 9u^2}\right]
+\;=\; \frac{(15 - 12u^2)(15 - 9u^2) - (15u - 4u^3)(-18u)}{9(5 - 3u^2)^2}
+\;=\; \frac{25 - 5u^2 + 4u^4}{(5 - 3u^2)^2},
+\]
+and subtracting from $\frac{d}{du}\artanh(u) = \frac{1}{1-u^2}$ gives numerator $(5-3u^2)^2 - (1-u^2)(25-5u^2+4u^4) = 4u^6 > 0$. Integrating from $0$ to $u$ yields $\artanh(u) > u\,\frac{15-4u^2}{15-9u^2}$ and hence $L(1+u,1-u) < \frac{15-9u^2}{15-4u^2}$; integrating $\frac{4}{25}u^6 + O(u^8)$ yields $\frac{4}{175}u^7$, hence the $O(u^6)$ error $\frac{4}{175}u^6$.
+
+For~\eqref{eq:carlson_cube}, differentiating $f(u) := u(1-u^2)^{-1/3} - \artanh(u)$ yields
+\[
+f'(u) \;=\; (1 - u^2)^{-4/3}\!\left[\left(1 - \frac{u^2}{3}\right) - (1 - u^2)^{1/3}\right].
+\]
+Since $1 - u^2/3 > 0$ and $(1 - u^2/3)^3 - (1 - u^2) = \frac{u^4(9-u^2)}{27} > 0$ on $(0,1)$, we have $f'(u) > 0$, hence $f(u) > f(0) = 0$, proving $(1-u^2)^{1/3} < \frac{u}{\artanh(u)}$.
+
+For~\eqref{eq:lin_deriv}, differentiating $g(t) := 3\ln t - \frac{8(t^3-1)}{(t+1)^3}$ yields
+\[
+g'(t) \;=\; \frac{3}{t} - \frac{24\bigl(t^2(t+1) - (t^3 - 1)\bigr)}{(t+1)^4}
+\;=\; \frac{3(t+1)^4 - 24t(t^2+1)}{t(t+1)^4}
+\;=\; \frac{3(t-1)^4}{t(t+1)^4} \;>\; 0 \quad (t > 1),
+\]
+so $g(t) > g(1) = 0$, equivalently $\frac{t^3-1}{3\ln t} < \bigl(\frac{t+1}{2}\bigr)^3 = P_{1/3}(t^3,1)$.
+
+For~\eqref{eq:crossover_poly}, substituting $u = \frac{t^3-1}{t^3+1}$ into $\operatorname{Pad\acute{e}}_{[2/2]}(u) = \frac{6(t^6 + 8t^3 + 1)}{11t^6 + 38t^3 + 11}$ and $\frac{P_{1/3}(t^3,1)}{A(t^3,1)} = \frac{(t+1)^3}{4(t^3+1)} = \frac{(t+1)^2}{4(t^2-t+1)}$ and taking the common denominator gives numerator
+\[
+24(t^2-t+1)(t^6+8t^3+1) - (t+1)^2(11t^6+38t^3+11) \;=\; (t-1)^4(13t^4 + 6t^3 - 41t^2 + 6t + 13).
+\]
+Dividing the quartic by $t^2$ yields $13(t+t^{-1})^2 + 6(t+t^{-1}) - 67 = 13w^2 + 6w - 67$. Since $13w^2 + 6w - 67$ is strictly increasing on $w \ge 2$ with value $-3 < 0$ at $w = 2$, it has a unique root $w^* > 2$, namely $w^* = \frac{-6 + \sqrt{36 + 3484}}{26} = \frac{-3 + 4\sqrt{55}}{13}$. Solving $t + t^{-1} = w^*$ for $t > 1$ yields $t^* = \frac{w^* + \sqrt{(w^*)^2 - 4}}{2}$, where $(w^*)^2 - 4 = \frac{213 - 24\sqrt{55}}{169}$, giving~\eqref{eq:t_star}. All remaining factors in~\eqref{eq:crossover_poly} are strictly positive for $t > 1$, so the sign changes strictly once at $t = t^*$ (bracketed explicitly by $5/4 < t^* < 3/2$).
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=panelA,
+    width=0.445\textwidth,
+    height=6.0cm,
+    title={\footnotesize\bfseries (A) Finite-$N$ Schweitzer vs.\ $K_\infty$ and $S(h)$},
+    xlabel={\small Aspect ratio $h = M/m$},
+    ylabel={\small Ratio value},
+    xmin=1, xmax=10,
+    ymin=0.95, ymax=3.15,
+    grid=major,
+    grid style={dashed,gray!28},
+    legend pos=north west,
+    legend style={font=\scriptsize, fill=white, fill opacity=0.92, draw=gray!50, cells={anchor=west}},
+    tick label style={font=\scriptsize}
+]
+\addplot[thick, blue!75!black] coordinates {
+(1.0,1.0) (1.25,1.0125) (1.5,1.0417) (1.75,1.0804) (2.0,1.125) (2.25,1.1736) (2.5,1.225) (2.75,1.2784) (3.0,1.3333) (3.25,1.3894) (3.5,1.4464) (3.75,1.5042) (4.0,1.5625) (4.25,1.6213) (4.5,1.6806) (4.75,1.7401) (5.0,1.8) (5.25,1.8601) (5.5,1.9205) (5.75,1.981) (6.0,2.0417) (6.25,2.1025) (6.5,2.1635) (6.75,2.2245) (7.0,2.2857) (7.25,2.347) (7.5,2.4083) (7.75,2.4698) (8.0,2.5313) (8.25,2.5928) (8.5,2.6544) (8.75,2.7161) (9.0,2.7778) (9.25,2.8395) (9.5,2.9013) (9.75,2.9631) (10.0,3.025)
+};
+\addlegendentry{$K_\infty(h)$ (all even $N$)}
+
+\addplot[thick, dashed, teal!75!black] coordinates {
+(1.0,1.0) (1.25,1.012) (1.5,1.04) (1.75,1.0771) (2.0,1.12) (2.25,1.1667) (2.5,1.216) (2.75,1.2673) (3.0,1.32) (3.25,1.3738) (3.5,1.4286) (3.75,1.484) (4.0,1.54) (4.25,1.5965) (4.5,1.6533) (4.75,1.7105) (5.0,1.768) (5.25,1.8257) (5.5,1.8836) (5.75,1.9417) (6.0,2.0) (6.25,2.0584) (6.5,2.1169) (6.75,2.1756) (7.0,2.2343) (7.25,2.2931) (7.5,2.352) (7.75,2.411) (8.0,2.47) (8.25,2.5291) (8.5,2.5882) (8.75,2.6474) (9.0,2.7067) (9.25,2.7659) (9.5,2.8253) (9.75,2.8846) (10.0,2.944)
+};
+\addlegendentry{$K_5^{\max}(h)$ (odd $N=5$)}
+
+\addplot[thick, dashdotted, red!75!black] coordinates {
+(1.0,1.0) (1.25,1.0111) (1.5,1.037) (1.75,1.0714) (2.0,1.1111) (2.25,1.1543) (2.5,1.2) (2.75,1.2475) (3.0,1.2963) (3.25,1.3462) (3.5,1.3968) (3.75,1.4481) (4.0,1.5) (4.25,1.5523) (4.5,1.6049) (4.75,1.6579) (5.0,1.7111) (5.25,1.7646) (5.5,1.8182) (5.75,1.872) (6.0,1.9259) (6.25,1.98) (6.5,2.0342) (6.75,2.0885) (7.0,2.1429) (7.25,2.1973) (7.5,2.2519) (7.75,2.3065) (8.0,2.3611) (8.25,2.4158) (8.5,2.4706) (8.75,2.5254) (9.0,2.5802) (9.25,2.6351) (9.5,2.6901) (9.75,2.745) (10.0,2.8)
+};
+\addlegendentry{$K_3^{\max}(h)$ (odd $N=3$)}
+
+\addplot[thick, orange!85!black] coordinates {
+(1.0,1.0) (1.25,1.0062) (1.5,1.0207) (1.75,1.0397) (2.0,1.0615) (2.25,1.0849) (2.5,1.1093) (2.75,1.1344) (3.0,1.16) (3.25,1.1858) (3.5,1.2117) (3.75,1.2377) (4.0,1.2637) (4.25,1.2897) (4.5,1.3156) (4.75,1.3415) (5.0,1.3672) (5.25,1.3928) (5.5,1.4183) (5.75,1.4437) (6.0,1.469) (6.25,1.4942) (6.5,1.5192) (6.75,1.5441) (7.0,1.5689) (7.25,1.5935) (7.5,1.618) (7.75,1.6425) (8.0,1.6667) (8.25,1.6909) (8.5,1.715) (8.75,1.7389) (9.0,1.7628) (9.25,1.7865) (9.5,1.8102) (9.75,1.8337) (10.0,1.8571)
+};
+\addlegendentry{Specht $S(h)$}
+
+\addplot[thick, dotted, violet!80!black] coordinates {
+(1.0,1.0) (1.25,1.0062) (1.5,1.0206) (1.75,1.0394) (2.0,1.0607) (2.25,1.0833) (2.5,1.1068) (2.75,1.1307) (3.0,1.1547) (3.25,1.1787) (3.5,1.2027) (3.75,1.2264) (4.0,1.25) (4.25,1.2733) (4.5,1.2964) (4.75,1.3191) (5.0,1.3416) (5.25,1.3639) (5.5,1.3858) (5.75,1.4075) (6.0,1.4289) (6.25,1.45) (6.5,1.4709) (6.75,1.4915) (7.0,1.5119) (7.25,1.532) (7.5,1.5519) (7.75,1.5715) (8.0,1.591) (8.25,1.6102) (8.5,1.6292) (8.75,1.6481) (9.0,1.6667) (9.25,1.6851) (9.5,1.7033) (9.75,1.7214) (10.0,1.7393)
+};
+\addlegendentry{$\sqrt{K_\infty(h)}$}
+\end{axis}
+
+\begin{axis}[
+    at={(panelA.east)},
+    anchor=west,
+    xshift=1.65cm,
+    width=0.445\textwidth,
+    height=6.0cm,
+    title={\footnotesize\bfseries (B) Logarithmic Mean Envelopes \& Crossover $u^*$},
+    xlabel={\small Asymmetry parameter $u = (a-b)/(a+b)$},
+    ylabel={\small Normalized mean $/ A(a,b)$},
+    xmin=0, xmax=1.0,
+    ymin=0.24, ymax=1.03,
+    grid=major,
+    grid style={dashed,gray!28},
+    legend pos=south west,
+    legend style={font=\scriptsize, fill=white, fill opacity=0.92, draw=gray!50, cells={anchor=west}},
+    tick label style={font=\scriptsize}
+]
+\addplot[thick, red!75!black, dashed] coordinates {
+(0.0,1.0) (0.025,0.99979) (0.05,0.99917) (0.075,0.99812) (0.1,0.99666) (0.125,0.99477) (0.15,0.99245) (0.175,0.98971) (0.2,0.98652) (0.225,0.98289) (0.25,0.97881) (0.275,0.97427) (0.3,0.96926) (0.325,0.96377) (0.35,0.95779) (0.375,0.9513) (0.4,0.94429) (0.425,0.93674) (0.45,0.92865) (0.475,0.91998) (0.5,0.91071) (0.525,0.90084) (0.55,0.89032) (0.575,0.87914) (0.6,0.86726) (0.625,0.85465) (0.65,0.84128) (0.675,0.82712) (0.7,0.81212) (0.725,0.79623) (0.75,0.77941) (0.775,0.76161) (0.8,0.74277) (0.825,0.72282) (0.85,0.70169) (0.875,0.67932) (0.9,0.65561) (0.925,0.63048) (0.95,0.60382) (0.975,0.57552) (0.99,0.5577)
+};
+\addlegendentry{Pad\'{e}$[2/2]$ $(15-9u^2)/(15-4u^2)$}
+
+\addplot[thick, teal!75!black, dashdotted] coordinates {
+(0.0,1.0) (0.025,0.99979) (0.05,0.99917) (0.075,0.99812) (0.1,0.99666) (0.125,0.99477) (0.15,0.99246) (0.175,0.98971) (0.2,0.98653) (0.225,0.9829) (0.25,0.97882) (0.275,0.97428) (0.3,0.96927) (0.325,0.96377) (0.35,0.95778) (0.375,0.95128) (0.4,0.94425) (0.425,0.93668) (0.45,0.92853) (0.475,0.9198) (0.5,0.91044) (0.525,0.90043) (0.55,0.88973) (0.575,0.8783) (0.6,0.86609) (0.625,0.85304) (0.65,0.83909) (0.675,0.82416) (0.7,0.80815) (0.725,0.79094) (0.75,0.7724) (0.775,0.75233) (0.8,0.73051) (0.825,0.70662) (0.85,0.68023) (0.875,0.65071) (0.9,0.61708) (0.925,0.57768) (0.95,0.52922) (0.975,0.46283) (0.99,0.39971)
+};
+\addlegendentry{Lin $P_{1/3}(1+u,1-u)$}
+
+\addplot[thick, blue!75!black] coordinates {
+(0.0,1.0) (0.025,0.99979) (0.05,0.99917) (0.075,0.99812) (0.1,0.99666) (0.125,0.99477) (0.15,0.99245) (0.175,0.98971) (0.2,0.98652) (0.225,0.98289) (0.25,0.97881) (0.275,0.97426) (0.3,0.96924) (0.325,0.96374) (0.35,0.95774) (0.375,0.95122) (0.4,0.94418) (0.425,0.93658) (0.45,0.92841) (0.475,0.91964) (0.5,0.91024) (0.525,0.90018) (0.55,0.88942) (0.575,0.87792) (0.6,0.86562) (0.625,0.85246) (0.65,0.83839) (0.675,0.8233) (0.7,0.8071) (0.725,0.78967) (0.75,0.77085) (0.775,0.75044) (0.8,0.72819) (0.825,0.70376) (0.85,0.67667) (0.875,0.64622) (0.9,0.61132) (0.925,0.57007) (0.95,0.51862) (0.975,0.44628) (0.99,0.37406)
+};
+\addlegendentry{Exact $L(1+u,1-u)$}
+
+\addplot[thick, orange!85!black, dotted] coordinates {
+(0.0,1.0) (0.025,0.99979) (0.05,0.99917) (0.075,0.99812) (0.1,0.99666) (0.125,0.99476) (0.15,0.99244) (0.175,0.98969) (0.2,0.98648) (0.225,0.98283) (0.25,0.97872) (0.275,0.97413) (0.3,0.96905) (0.325,0.96347) (0.35,0.95738) (0.375,0.95074) (0.4,0.94354) (0.425,0.93575) (0.45,0.92735) (0.475,0.9183) (0.5,0.90856) (0.525,0.89809) (0.55,0.88685) (0.575,0.87476) (0.6,0.86177) (0.625,0.8478) (0.65,0.83276) (0.675,0.81652) (0.7,0.79896) (0.725,0.7799) (0.75,0.75915) (0.775,0.73642) (0.8,0.71138) (0.825,0.68354) (0.85,0.65226) (0.875,0.61655) (0.9,0.57489) (0.925,0.5246) (0.95,0.46026) (0.975,0.36686) (0.99,0.27099)
+};
+\addlegendentry{Carlson $(1-u^2)^{1/3}$}
+
+\addplot[only marks, mark=*, mark size=2.1pt, black] coordinates {(0.32613, 0.96351)};
+\node[anchor=north east, font=\scriptsize, inner sep=2pt] at (axis cs:0.315, 0.945) {$u^* \approx 0.326$};
+\draw[thin, densely dotted, gray!70] (axis cs:0.32613, 0.24) -- (axis cs:0.32613, 0.96351);
+\end{axis}
+\end{tikzpicture}
+\caption{Exact high-precision curves generated by \texttt{scripts/compute\_fig1\_coords.py} (35-digit \texttt{mpmath}). \textbf{(A)}~Sharp finite-$N$ odd Schweitzer--Kantorovich ratios $K_3^{\max}(h)$ and $K_5^{\max}(h)$ strictly below the continuous Kantorovich constant $K_\infty(h) = \frac{(h+1)^2}{4h}$ (attained for every even $N$), compared with Specht's ratio $S(h)$ and $\sqrt{K_\infty(h)}$ (which agree to $O((h-1)^3)$ and separate by $\frac{1}{288}(h-1)^4$). \textbf{(B)}~Normalized logarithmic mean $L(1+u,1-u) = u/\artanh(u)$ sandwiched between Carlson's lower bound $(1-u^2)^{1/3}$ and the upper bounds $\operatorname{Pad\acute{e}}_{[2/2]}(u)$ and Lin's $P_{1/3}(1+u,1-u)$, with the exact palindromic-quartic crossover $u^* \approx 0.32613$ ($a/b \approx 1.96791$) marked.}
+\label{fig:unified}
+\end{figure}
+
+\section{Formal Verification, Zero-Float Computation, and Scope}\label{sec:verification}
+
+Every algebraic identity, SOS decomposition, cleared-denominator derivative numerator, and all-$N$ structural induction across Sections~\ref{sec:schweitzer}--\ref{sec:logmean} is formally machine-checked in standalone Lean~4.36.0 (\code{lean/ReverseCauchySchwarzKantorovich.lean}, compiled with \code{-DwarningAsError=true}, zero external imports, zero \code{sorry}), with all 26 public theorems audited 1:1 via \texttt{\#print axioms} in \code{lean/AuditAxioms.lean} (core axioms \code{propext}, \code{Classical.choice}, \code{Quot.sound}, or zero axioms only). Table~\ref{tab:lean_map} records the complete 1:1 correspondence between the manuscript and the 26 formal theorems.
+
+In parallel, \code{scripts/verify_zero_float.py} (self-audited via Python AST traversal as \code{ZERO_FLOAT_AST_CLEAN} with zero float literals or \code{float}/\code{Float}/\code{evalf}/\code{n}/\code{N} calls) symbolically verifies all exact rational identities, symbolic derivatives, Taylor expansions, and matrix inverses/determinants for $T_N(\rho)$ ($N = 2,\dots,8$). The accompanying \code{pytest} suite (\code{tests/test_kantorovich_geometry.py}, 6/6 tests passing) adds exhaustive finite-grid verification of Theorem~\ref{thm:schweitzer} across all $5^N$ grid points for even and odd $N \in \{2,3,4,5\}$, Sylvester principal-minor positivity for $T_N(\pm 1/2)$ ($N = 2,\dots,5$), and 30-digit verification of the four-way logarithmic-mean ordering.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}clll@{}}
+\toprule
+\# & Lean~4.36.0 Theorem Identifier & Section / Eq. & Machine-Checked Statement \\
+\midrule
+1  & \codetbl{schweitzer_two_point_gap_identity} & \S\ref{sec:schweitzer}, \eqref{eq:sd_rate} & $(a+b)^2 - 4ab = (a-b)^2 \ge 0$, strict for $m < M$ \\
+2  & \codetbl{schweitzer_one_coord_vertex_convexity} & Thm.~\ref{thm:schweitzer}(a), \eqref{eq:one_coord_deficit} & All-$N$ 1-coord reciprocal vertex-convexity deficit \\
+3  & \codetbl{schweitzer_sharp_even_odd_all_N} & Thm.~\ref{thm:schweitzer}(b), \eqref{eq:schweitzer_sharp} & All-$N$ induction: sharp even/odd Schweitzer bound \\
+4  & \codetbl{schweitzer_odd_strict_tightening} & Thm.~\ref{thm:schweitzer}(c), \eqref{eq:odd_gap} & Odd-$N$ strict gap $(M-m)^2/(4(2q+1)^2 mM) > 0$ \\
+5  & \codetbl{kantorovich_am_hm_deficit_all_N} & Thm.~\ref{thm:schweitzer}(b) & All-$N$ cleared AM--HM bound $N^2\prod x_i \le S\cdot R$ \\
+6  & \codetbl{kantorovich_steepest_descent_rate} & Thm.~\ref{thm:schweitzer}(d), \eqref{eq:sd_rate} & Steepest-descent identity \& ratio monotonicity \\
+7  & \codetbl{diaz_metcalf_finite_deficit_all_N} & Thm.~\ref{thm:reverse_cs}(a), \eqref{eq:diaz_metcalf} & All-$N$ Diaz--Metcalf box deficit \& sign \\
+8  & \codetbl{greub_rheinboldt_zero_sqrt_sos_all_N} & Thm.~\ref{thm:reverse_cs}(b), \eqref{eq:greub_sos} & All-$N$ zero-sqrt Greub--Rheinboldt SOS identity \\
+9  & \codetbl{polya_szego_reverse_cs_all_N} & Thm.~\ref{thm:reverse_cs}(c), \eqref{eq:polya_szego} & All-$N$ P\'{o}lya--Szeg\H{o} / Cassels reverse CS bound \\
+10 & \codetbl{wielandt_harmonic_shift_deficit} & Thm.~\ref{thm:reverse_cs}(d), \eqref{eq:wielandt_shift} & Harmonic shift $s = 2mM/(M+m)$ deficit \\
+11 & \codetbl{wielandt_eigenbasis_angle_all_N} & Thm.~\ref{thm:reverse_cs}(d), \eqref{eq:wielandt_angle} & All-$N$ eigenbasis Wielandt angle bound ($x \perp y$) \\
+12 & \codetbl{wielandt_kantorovich_equivalence} & \S\ref{sec:reverse_cs} & Equivalence $1 - \cos^2\theta = 1/K_\infty$ \& all-$N$ CS \\
+13 & \codetbl{kms_tridiagonal_inverse_identity_all_N} & Thm.~\ref{thm:kms}(a), \eqref{eq:kms_inv} & All-$N \ge 2$ entrywise $T_N(\rho) B_N(\rho) = (1-\rho^2)I_N$ \\
+14 & \codetbl{kms_quadratic_form_lower_sos_all_N} & Thm.~\ref{thm:kms}(b), \eqref{eq:kms_sos_lo} & All-$N \ge 2$ lower SOS spectral gap for $B_N(\rho)$ \\
+15 & \codetbl{kms_quadratic_form_upper_sos_all_N} & Thm.~\ref{thm:kms}(b), \eqref{eq:kms_sos_hi} & All-$N \ge 2$ upper SOS spectral gap for $B_N(\rho)$ \\
+16 & \codetbl{kms_condition_and_kantorovich_envelope} & Thm.~\ref{thm:kms}(c), \eqref{eq:kms_kappa} & Condition envelope $\frac{\kappa-1}{\kappa+1} = \frac{2pq}{q^2+p^2} < 1$ \\
+17 & \codetbl{kms_exact_determinant_low_N} & Thm.~\ref{thm:kms}(a) & Laplace cofactor $\det(q^{N-1}T_N(p/q))$ ($N=2..5$) \\
+18 & \codetbl{kms_strict_interior_positivity} & Thm.~\ref{thm:kms}(b)--(c) & Strict interior SOS positivity ($x \neq 0$, $0<p<q$) \\
+19 & \codetbl{heinz_heron_midpoint_sos_chain} & Thm.~\ref{thm:heinz}(a), \eqref{eq:heinz_G}--\eqref{eq:A_P12} & SOS deficit chain $G \le H_{1/4} \le P_{1/2} \le A$ \\
+20 & \codetbl{heron_convex_interpolation_deficit} & Thm.~\ref{thm:heinz}(b), \eqref{eq:heron_heinz_quartic} & Bhatia quartic gap $8(K_{1/4}-H_{1/4}) = (u-v)^4$ \\
+21 & \codetbl{specht_vs_kantorovich_series_separation} & Thm.~\ref{thm:heinz}(c), \eqref{eq:specht_gap} & 4th-order Taylor check \& $\frac{1}{288}x^4$ separation \\
+22 & \codetbl{kantorovich_power_mean_envelope} & \S\ref{sec:heinz} & Cleared-denominator SOS chain $H \le G \le A \le Q$ \\
+23 & \codetbl{logarithmic_pade22_derivative_deficit} & Thm.~\ref{thm:logmean}(a), \eqref{eq:pade_deriv} & Quotient rule \& $4p^6 > 0$ Pad\'{e}$[2/2]$ derivative gap \\
+24 & \codetbl{carlson_geometric_arithmetic_cube_deficit} & Thm.~\ref{thm:logmean}(b), \eqref{eq:carlson_cube} & Cube deficit $p^4(9q^2-p^2) > 0$ for Carlson bound \\
+25 & \codetbl{lin1974_exact_derivative_deficit} & Thm.~\ref{thm:logmean}(c), \eqref{eq:lin_deriv} & Quotient rule \& $3(p-q)^4 > 0$ Lin derivative gap \\
+26 & \codetbl{pade22_vs_lin_crossover_hierarchy} & Thm.~\ref{thm:logmean}(d), \eqref{eq:crossover_poly} & Palindromic-quartic law \& $5/4 < t^* < 3/2$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact 1:1 correspondence between the 26 standalone Lean~4.36.0 theorems in \texttt{lean/ReverseCauchySchwarzKantorovich.lean} (audited in \texttt{lean/AuditAxioms.lean}) and Sections~\ref{sec:schweitzer}--\ref{sec:logmean}.}
+\label{tab:lean_map}
+\end{table}
+
+\begin{remark}[Scope Boundary]\label{rem:scope}
+To keep the Lean~4 formalization completely self-contained (zero Mathlib), all 26 Lean theorems are stated in exact cleared-denominator integer arithmetic (\code{Int}/\code{Nat}), which implies the corresponding rational statements immediately and extends by density and continuity to $\R$. The analytic steps converting positive derivative numerators into global inequalities on transcendental functions ($\ln$, $\artanh$, $\exp$, real square/cube roots in Theorems~\ref{thm:heinz}(c) and~\ref{thm:logmean}(a)--(c)), the finite-dimensional real spectral theorem/Rayleigh-quotient inversion in Theorem~\ref{thm:kms}(c), and the general-$N$ row-reduction determinant formula $\det T_N(\rho) = (1-\rho^2)^{N-1}$ (checked in Lean by exact Laplace expansion for $N \in \{2,3,4,5\}$ and symbolically in SymPy for $N = 2,\dots,8$) are proved analytically in the text and cross-checked in SymPy rather than formalized over real-analysis libraries in Lean.
+\end{remark}
+
+\paragraph{AI-Assisted Workflow Disclosure.}
+This research manuscript, its accompanying standalone Lean~4.36.0 formalization, and its zero-float Python/SymPy verification suite were developed by Lluis Eriksson using Google Antigravity as an autonomous symbolic-computation, formal-verification, and manuscript-preparation assistant. Every theorem statement, proof, formal Lean~4 certificate, SymPy identity, and bibliographic citation was independently machine-checked and reviewed by the author.
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
